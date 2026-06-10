@@ -1,0 +1,21 @@
+name: BarsLibrarian
+version: '${project.version}'
+main: org.aqqflwx.barslibrarian.BarsLibrarian
+api-version: '1.21'
+description: Магазин зачарованных книг с полностью пакетными NPC-библиотекарями.
+authors: [ Aquamarine ]
+depend: [ Vault, packetevents ]
+
+commands:
+  librarian:
+    description: Управление NPC-Библиотекарем
+    usage: /librarian <spawn|remove|reload|list>
+    permission: barslibrarian.admin
+
+permissions:
+  barslibrarian.use:
+    description: Использование NPC-Библиотекаря
+    default: true
+  barslibrarian.admin:
+    description: Администрирование NPC-Библиотекаря
+    default: op

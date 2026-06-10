@@ -1,0 +1,118 @@
+package org.aqqflwx.barslibrarian;
+
+import com.github.retrooper.packetevents.PacketEvents;
+import net.milkbowl.vault.economy.Economy;
+import org.aqqflwx.barslibrarian.command.LibrarianCommand;
+import org.aqqflwx.barslibrarian.config.MainConfig;
+import org.aqqflwx.barslibrarian.gui.GuiClickListener;
+import org.aqqflwx.barslibrarian.gui.GuiManager;
+import org.aqqflwx.barslibrarian.npc.NpcDisplayManager;
+import org.aqqflwx.barslibrarian.npc.NpcInteractListener;
+import org.aqqflwx.barslibrarian.npc.NpcManager;
+import org.aqqflwx.barslibrarian.npc.OrbAnimationManager;
+import org.aqqflwx.barslibrarian.shop.PurchaseLogger;
+import org.aqqflwx.barslibrarian.shop.PurchaseService;
+import org.bukkit.Bukkit;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.RegisteredServiceProvider;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.Objects;
+
+public final class BarsLibrarian extends JavaPlugin {
+
+    private Economy economy;
+    private PurchaseLogger purchaseLogger;
+    private NpcManager npcManager;
+    private NpcDisplayManager npcDisplayManager;
+    private OrbAnimationManager orbAnimationManager;
+    private GuiManager guiManager;
+    private NpcInteractListener npcInteractListener;
+
+    @Override
+    public void onEnable() {
+        if (!setupEconomy()) {
+            getLogger().severe("Vault economy provider not found, disabling plugin.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
+        MainConfig config = new MainConfig(this);
+
+        purchaseLogger = new PurchaseLogger(this, config);
+        PurchaseService purchaseService = new PurchaseService(economy, config, purchaseLogger);
+
+        npcManager = new NpcManager(this);
+        npcManager.loadNpcs();
+        npcManager.startTasks();
+
+        npcDisplayManager = new NpcDisplayManager(this, npcManager, config);
+        npcDisplayManager.startup();
+
+        orbAnimationManager = new OrbAnimationManager(this, npcManager, config);
+        orbAnimationManager.startup();
+
+        guiManager = new GuiManager(this, config, purchaseService);
+
+        npcInteractListener = new NpcInteractListener(this, npcManager, config, guiManager::openMainMenu);
+        PacketEvents.getAPI().getEventManager().registerListener(npcInteractListener);
+
+        getServer().getPluginManager().registerEvents(npcManager, this);
+        getServer().getPluginManager().registerEvents(npcDisplayManager, this);
+        getServer().getPluginManager().registerEvents(orbAnimationManager, this);
+        getServer().getPluginManager().registerEvents(
+                new GuiClickListener(this, guiManager, purchaseService, npcInteractListener), this);
+
+        LibrarianCommand command = new LibrarianCommand(
+                config, npcManager, npcDisplayManager, orbAnimationManager, guiManager);
+        PluginCommand librarian = Objects.requireNonNull(getCommand("librarian"),
+                "Command 'librarian' is not defined in plugin.yml");
+        librarian.setExecutor(command);
+        librarian.setTabCompleter(command);
+
+        // Players may already be online after /reload or a plugin manager restart
+        Bukkit.getOnlinePlayers().forEach(npcManager::spawnForPlayer);
+    }
+
+    @Override
+    public void onDisable() {
+        if (orbAnimationManager != null) {
+            orbAnimationManager.shutdown();
+        }
+        if (npcDisplayManager != null) {
+            npcDisplayManager.shutdown();
+        }
+        if (guiManager != null) {
+            guiManager.closeAllGuis();
+        }
+        if (npcManager != null) {
+            npcManager.stopTasks();
+            npcManager.destroyAll();
+        }
+        if (purchaseLogger != null) {
+            purchaseLogger.close();
+        }
+        if (npcInteractListener != null) {
+            // PacketEvents may already be shut down at this point
+            try {
+                PacketEvents.getAPI().getEventManager().unregisterListener(npcInteractListener);
+            } catch (Exception e) {
+                getLogger().warning("Failed to unregister PacketEvents listener: " + e.getMessage());
+            }
+            npcInteractListener = null;
+        }
+    }
+
+    private boolean setupEconomy() {
+        if (getServer().getPluginManager().getPlugin("Vault") == null) {
+            return false;
+        }
+        RegisteredServiceProvider<Economy> provider =
+                getServer().getServicesManager().getRegistration(Economy.class);
+        if (provider == null) {
+            return false;
+        }
+        economy = provider.getProvider();
+        return true;
+    }
+}
