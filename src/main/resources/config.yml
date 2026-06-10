@@ -1,0 +1,451 @@
+# ═══════════════════════════════════════
+#         BarsLibrarian — Конфигурация
+# ═══════════════════════════════════════
+
+# ── NPC ──────────────────────────────
+npc:
+  interaction-distance: 5.0
+  plate:
+    lines:
+      - "&#FFD700📖  &f&nБиблиотекарь"
+      - "&#00DB00&m━━━━━━━━━━━━━━━━━━━━━"
+      - "&#AAAAAA Каждая книга здесь — осколок"
+      - "&#AAAAAA силы, ожидающий достойного"
+      - '&#AAAAAA владельца.'
+    background-color: "C0101010"
+    shadow: true
+    see-through: false
+    scale: 0.7
+    y-offset: 2.3
+    view-distance: 32
+
+  # Парящие зачарованные книги, вращающиеся вокруг NPC
+  orbs:
+    enabled: true
+    count: 3
+    radius: 1.0
+    speed: 8.5          # секунд на полный оборот
+    y-offset: 1.0        # высота центра орбиты над ногами NPC
+    view-distance: 12
+
+# ── GUI ──────────────────────────────
+gui:
+  main-menu:
+    title: "<#089800>⟢ <dark_gray>| <#089800><underlined>Библиотекарь"
+    size: 54
+    info-slot: 4
+    exit-slot: 49
+    exit-texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWZkMjQwMDAwMmFkOWZiYmJkMDA2Njk0MWViNWIxYTM4NGFiOWIwZTQ4YTE3OGVlOTZlNGQxMjlhNTIwODY1NCJ9fX0="
+    lime-slots: [10, 16, 37, 43]
+    green-slots: [19, 25, 28, 34]
+  level-toggle-cooldown-ms: 350
+
+  # ── Общие кнопки навигации ───
+  buttons:
+    close-name: "<#EF5350>✘ Закрыть"
+    back-name: "<#81C784>← Назад"
+    back-lore:
+      - "<#A5D6A7>Вернуться в главное меню"
+
+  # ── Кнопка «Как это работает?» в главном меню / подменю категорий ───
+  info-item:
+    icon: KNOWLEDGE_BOOK
+    display-name: "<yellow>Библиотека знаний"
+    lore:
+      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - " <#A5D6A7>Узнайте, как приобретать"
+      - "   <#A5D6A7>и использовать книги."
+      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - ""
+      - "<#81C784>▶ <#E8F5E9>Нажмите, чтобы открыть"
+      - ""
+
+  # ── Подменю «Как это работает?» ───
+  info:
+    title: "<#089800>⟢ <dark_gray>| <#089800><underlined>Библиотека</underlined> <#089800><underlined>знаний"
+    size: 54
+    back-slot: 49
+    lime-slots: [10, 16, 37, 43]
+    green-slots: [19, 25, 28, 34]
+    items:
+      how-to-buy:
+        slot: 21
+        icon: WRITABLE_BOOK
+        display-name: "<yellow>Как получить книгу?"
+        lore:
+          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - ""
+          - " <#81C784><bold>◢</bold> <#E8F5E9>Откройте <#81C784>категорию"
+          - " <#81C784><bold>◢</bold> <#E8F5E9>Найдите нужное <#81C784>зачарование"
+          - " <#81C784><bold>◢</bold> <#E8F5E9>Нажмите <#FFD54F>ЛКМ<#E8F5E9> или <#FFD54F>ПКМ<#E8F5E9> для покупки"
+          - ""
+          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - ""
+      how-to-level:
+        slot: 22
+        icon: EXPERIENCE_BOTTLE
+        display-name: "<yellow>Как сменить уровень?"
+        lore:
+          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - ""
+          - " <#81C784><bold>◢</bold> <#E8F5E9>Наведите курсор на <#81C784>книгу"
+          - " <#81C784><bold>◢</bold> <#E8F5E9>Нажмите <#FFD54F>Q<#E8F5E9> — уровень и цена"
+          - "    <#E8F5E9>изменятся"
+          - ""
+          - " <#A5D6A7><italic>Не все зачарования имеют"
+          - " <#A5D6A7><italic>несколько уровней."
+          - ""
+          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - ""
+      how-to-apply:
+        slot: 23
+        icon: ANVIL
+        display-name: "<yellow>Как наложить зачарование?"
+        lore:
+          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - ""
+          - " <#81C784><bold>◢</bold> <#E8F5E9>Положите <#81C784>книгу<#E8F5E9> и <#81C784>предмет"
+          - "    <#E8F5E9>на <#81C784>наковальню"
+          - " <#81C784><bold>◢</bold> <#E8F5E9>Древняя магия сделает остальное"
+          - ""
+          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - ""
+      important:
+        slot: 31
+        icon: PAPER
+        display-name: "<yellow>Важно знать"
+        lore:
+          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - ""
+          - " <#A5D6A7>Библиотекарь хранит знания"
+          - " <#A5D6A7>лишь <#E8F5E9>начальных ступеней<#A5D6A7>."
+          - ""
+          - " <#A5D6A7>Чтобы постичь высшую силу,"
+          - " <#A5D6A7>обратитесь к <#FFD54F>Кузнецу<#A5D6A7> —"
+          - " <#A5D6A7>он владеет тайной <#FFD54F>Свитков<#A5D6A7>."
+          - ""
+          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - ""
+
+  # Шаблон предмета книги в подменю категории.
+  # Плейсхолдеры: {enchantment}, {level}, {price}, {description}
+  # {description} — раскрывается в несколько строк из описания конкретной книги.
+  book-template:
+    # Книги с несколькими уровнями
+    name: "<yellow>Чародейская книга <gray><italic>({enchantment} {level})"
+    lore:
+      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - "{description}"
+      - ""
+      - "<#81C784><bold>◢</bold> <#E8F5E9>Зачарование: <#81C784>{enchantment}"
+      - "<#81C784><bold>◤</bold> <#E8F5E9>Уровень: <#81C784>{level}"
+      - ""
+      - "<#FFD54F>˗ˋˏ$ˎˊ˗ <#E8F5E9>Цена: <#FFD54F>{price} ⛃"
+      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+
+    # Книги с единственным уровнем (Починка, Бесконечность и т.д.)
+    single-level-name: "<yellow>Чародейская книга <gray><italic>({enchantment})"
+    single-level-lore:
+      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - "{description}"
+      - ""
+      - "<#81C784><bold>◢</bold> <#E8F5E9>Зачарование: <#81C784>{enchantment}"
+      - "<#81C784><bold>◤</bold> <#E8F5E9>Уровень: <#81C784>базовый"
+      - ""
+      - "<#FFD54F>˗ˋˏ$ˎˊ˗ <#E8F5E9>Цена: <#FFD54F>{price} ⛃"
+      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+
+    lore-can-afford: "<#81C784>◾ <#E8F5E9>ЛКМ/ПКМ — Купить"
+    lore-no-money: "<#EF5350>✘ Недостаточно средств"
+    lore-toggle-level: "<#81C784>◾ <#FFD54F>Q<#E8F5E9> — Сменить уровень"
+
+# ── Сообщения ────────────────────────
+messages:
+  purchase-success: "<#81C784>◆ <underlined>Библиотекарь</underlined><dark_gray> | <#FCFCE3>Вы приобрели чародейскую книгу «{book}» за {price} ⛃"
+  purchase-no-money: "<#DDB300>ⓘ <#FCFCE3>Недостаточно средств. Нужно: <#FFD54F>{price} ⛃"
+  purchase-inventory-full: "<#DDB300>ⓘ <#FCFCE3>Ваш инвентарь переполнен!"
+  npc-spawned: "<#DDB300>ⓘ <#FCFCE3>Библиотекарь создан."
+  npc-removed: "<#DDB300>ⓘ <#FCFCE3>Библиотекарь удалён."
+  npc-none-nearby: "<#DDB300>ⓘ <#FCFCE3>Рядом нет NPC-Библиотекарей."
+  npc-list-empty: "<#DDB300>ⓘ <#FCFCE3>NPC-Библиотекарей не найдено."
+  npc-list-header: "<#4CAF50>✦ <#E8F5E9>Список NPC-Библиотекарей:"
+  npc-list-entry: "<#81C784>#{id} <#A5D6A7>— {world} <#E8F5E9>{x} {y} {z}"
+  config-reloaded: "<#DDB300>ⓘ <#FCFCE3>Конфигурация перезагружена."
+  no-permission: "<#DDB300>ⓘ <#FCFCE3>У вас нет прав для этого."
+
+# ── Звуки ────────────────────────────
+sounds:
+  open-menu: "item.book.page_turn"
+  purchase-success: "entity.experience_orb.pickup"
+  purchase-error: "entity.villager.no"
+  click-category: "item.book.page_turn"
+  click-back: "item.book.page_turn"
+  level-toggle: "ui.button.click"
+
+# ── Логирование ──────────────────────
+logging:
+  enabled: true
+  retention-days: 7
+
+# ── Категории и книги ────────────────
+categories:
+  armor:
+    # Главное меню
+    main-menu-slot: 21
+    icon: IRON_CHESTPLATE
+    display-name: "    <#4CAF50>🛡 <#E8F5E9>Броня и доспехи"
+    lore:
+      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - " <#A5D6A7>Книги, дарующие стойкость"
+      - "  <#A5D6A7>и несокрушимость в бою."
+      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - ""
+      - "<#81C784>▶ <#E8F5E9>Нажмите, чтобы открыть"
+      - ""
+
+    # Подменю категории
+    title: "<#089800>⟢ <dark_gray>| <#089800><underlined>Библиотекарь</underlined> <#089800>⌯ 🛡"
+    size: 54
+    icon-slot: 3
+    info-slot: 5
+    back-slot: 49
+    lime-slots: [10, 16, 37, 43]
+    green-slots: [19, 25, 28, 34]
+
+    books:
+      protection:
+        enchantment: protection
+        enchantment-name: "Защита"
+        slot: 21
+        max-level: 2
+        price-1: 3000
+        price-2: 4500
+        description:
+          - "<#A5D6A7>Укрепляет броню, снижая"
+          - "<#A5D6A7>входящий урон от любых атак."
+      fire_protection:
+        enchantment: fire_protection
+        enchantment-name: "Огнеупорность"
+        slot: 22
+        max-level: 2
+        price-1: 3000
+        price-2: 4500
+        description:
+          - "<#A5D6A7>Пламя отступает, не в силах"
+          - "<#A5D6A7>пробить зачарованные латы."
+      blast_protection:
+        enchantment: blast_protection
+        enchantment-name: "Взрывоустойчивость"
+        slot: 23
+        max-level: 2
+        price-1: 3000
+        price-2: 4500
+        description:
+          - "<#A5D6A7>Взрывная волна ослабевает,"
+          - "<#A5D6A7>разбиваясь о зачарованную сталь."
+      projectile_protection:
+        enchantment: projectile_protection
+        enchantment-name: "Защита от снарядов"
+        slot: 30
+        max-level: 2
+        price-1: 3000
+        price-2: 4500
+        description:
+          - "<#A5D6A7>Стрелы скользят по доспехам,"
+          - "<#A5D6A7>не причиняя прежнего вреда."
+      thorns:
+        enchantment: thorns
+        enchantment-name: "Шипы"
+        slot: 31
+        max-level: 2
+        price-1: 3500
+        price-2: 5000
+        description:
+          - "<#A5D6A7>Броня отвечает обидчику"
+          - "<#A5D6A7>колючей болью при ударе."
+      feather_falling:
+        enchantment: feather_falling
+        enchantment-name: "Невесомость"
+        slot: 32
+        max-level: 2
+        price-1: 3000
+        price-2: 4000
+        description:
+          - "<#A5D6A7>Ноги мягко касаются земли,"
+          - "<#A5D6A7>смягчая удар при падении."
+
+  weapons:
+    main-menu-slot: 22
+    icon: DIAMOND_SWORD
+    display-name: "          <#4CAF50>⚔ <#E8F5E9>Оружие"
+    lore:
+      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - " <#A5D6A7>Книги, наделяющие клинок"
+      - "   <#A5D6A7>смертоносной силой."
+      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - ""
+      - "<#81C784>▶ <#E8F5E9>Нажмите, чтобы открыть"
+      - ""
+
+    title: "<#089800>⟢ <dark_gray>| <#089800><underlined>Библиотекарь</underlined> <#089800>⌯ ⚔"
+    size: 54
+    icon-slot: 3
+    info-slot: 5
+    back-slot: 49
+    lime-slots: [10, 16, 37, 43]
+    green-slots: [19, 25, 28, 34]
+
+    books:
+      sharpness:
+        enchantment: sharpness
+        enchantment-name: "Острота"
+        slot: 21
+        max-level: 2
+        price-1: 3500
+        price-2: 5000
+        description:
+          - "<#A5D6A7>Затачивает лезвие, увеличивая"
+          - "<#A5D6A7>урон от ближней атаки."
+      smite:
+        enchantment: smite
+        enchantment-name: "Небесная кара"
+        slot: 22
+        max-level: 2
+        price-1: 3000
+        price-2: 4500
+        description:
+          - "<#A5D6A7>Святая сила обрушивается"
+          - "<#A5D6A7>на нежить с каждым ударом."
+      bane_of_arthropods:
+        enchantment: bane_of_arthropods
+        enchantment-name: "Бич членистоногих"
+        slot: 23
+        max-level: 2
+        price-1: 3000
+        price-2: 4000
+        description:
+          - "<#A5D6A7>Пауки и чешуйницы дрожат"
+          - "<#A5D6A7>при виде этого клинка."
+      fire_aspect:
+        enchantment: fire_aspect
+        enchantment-name: "Заговор огня"
+        slot: 30
+        max-level: 2
+        price-1: 4000
+        price-2: 5000
+        description:
+          - "<#A5D6A7>Лезвие объято пламенем,"
+          - "<#A5D6A7>поджигая врагов при ударе."
+      looting:
+        enchantment: looting
+        enchantment-name: "Добыча"
+        slot: 31
+        max-level: 2
+        price-1: 3500
+        price-2: 5000
+        description:
+          - "<#A5D6A7>Враги роняют больше добычи,"
+          - "<#A5D6A7>щедро одаривая победителя."
+      sweeping_edge:
+        enchantment: sweeping_edge
+        enchantment-name: "Разящий клинок"
+        slot: 32
+        max-level: 2
+        price-1: 3500
+        price-2: 4500
+        description:
+          - "<#A5D6A7>Широкий замах сметает"
+          - "<#A5D6A7>всех врагов на пути."
+
+  bow:
+    main-menu-slot: 23
+    icon: BOW
+    display-name: "          <#4CAF50>🏹 <#E8F5E9>Луки"
+    lore:
+      - "    <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━"
+      - "   <#A5D6A7>Книги для мастеров"
+      - "       <#A5D6A7>дальнего боя."
+      - "    <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━"
+      - ""
+      - "<#81C784>▶ <#E8F5E9>Нажмите, чтобы открыть"
+      - ""
+
+    title: "<#089800>⟢ <dark_gray>| <#089800><underlined>Библиотекарь</underlined> <#089800>⌯ 🏹"
+    size: 45
+    icon-slot: 3
+    info-slot: 5
+    back-slot: 40
+    lime-slots: [10, 16, 28, 34]
+    green-slots: [19, 25]
+
+    books:
+      power:
+        enchantment: power
+        enchantment-name: "Сила"
+        slot: 21
+        max-level: 2
+        price-1: 3500
+        price-2: 5000
+        description:
+          - "<#A5D6A7>Тетива натягивается туже,"
+          - "<#A5D6A7>стрела бьёт сильнее."
+      flame:
+        enchantment: flame
+        enchantment-name: "Воспламенение"
+        slot: 22
+        max-level: 1
+        price-1: 4000
+        description:
+          - "<#A5D6A7>Стрела вспыхивает в полёте,"
+          - "<#A5D6A7>неся огонь далёким врагам."
+      infinity:
+        enchantment: infinity
+        enchantment-name: "Бесконечность"
+        slot: 23
+        max-level: 1
+        price-1: 5000
+        description:
+          - "<#A5D6A7>Одна стрела — бесконечный"
+          - "<#A5D6A7>колчан. Стреляйте без оглядки."
+
+  general:
+    main-menu-slot: 31
+    icon: BOOK
+    display-name: "          <#4CAF50>♯ <#E8F5E9>Общее"
+    lore:
+      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━"
+      - " <#A5D6A7>Прочность и починка для "
+      - "    <#A5D6A7>любых предметов."
+      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━"
+      - ""
+      - "<#81C784>▶ <#E8F5E9>Нажмите, чтобы открыть"
+      - ""
+
+    title: "<#089800>⟢ <dark_gray>| <#089800><underlined>Библиотекарь</underlined> <#089800>⌯ ♯"
+    size: 45
+    icon-slot: 3
+    info-slot: 5
+    back-slot: 40
+    lime-slots: [10, 16, 28, 34]
+    green-slots: [19, 25]
+
+    books:
+      unbreaking:
+        enchantment: unbreaking
+        enchantment-name: "Прочность"
+        slot: 21
+        max-level: 2
+        price-1: 3000
+        price-2: 4000
+        description:
+          - "<#A5D6A7>Предмет служит дольше,"
+          - "<#A5D6A7>противясь разрушению."
+      mending:
+        enchantment: mending
+        enchantment-name: "Починка"
+        slot: 23
+        max-level: 1
+        price-1: 5000
+        description:
+          - "<#A5D6A7>Опыт восстанавливает предмет,"
+          - "<#A5D6A7>даруя ему вечную жизнь."
