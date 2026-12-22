@@ -323,9 +323,12 @@ public class MainConfig {
             }
 
             int maxLevel = Math.max(1, book.getInt("max-level", 1));
-            Map<Integer, Double> prices = new LinkedHashMap<>();
-            for (int level = 1; level <= maxLevel; level++) {
-                prices.put(level, book.getDouble("price-" + level, 0));
+            Map<Integer, Double> prices;
+            try {
+                prices = BookDefinition.readPrices(book, maxLevel);
+            } catch (IllegalArgumentException e) {
+                plugin.getLogger().warning("Book '" + categoryKey + "." + key + "': " + e.getMessage() + ", skipping");
+                continue;
             }
 
             result.add(BookDefinition.builder()
@@ -334,7 +337,7 @@ public class MainConfig {
                     .enchantmentName(book.getString("enchantment-name", key))
                     .slot(book.getInt("slot", 0))
                     .maxLevel(maxLevel)
-                    .prices(Map.copyOf(prices))
+                    .prices(prices)
                     .description(book.getStringList("description"))
                     .build());
         }
