@@ -5,28 +5,27 @@ import org.aqqflwx.packetlibrarian.config.MainConfig;
 import org.aqqflwx.packetlibrarian.util.ColorUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.logging.Level;
 
 /**
  * Per-player text plates above each NPC. Modern clients get a single
  * TextDisplay; pre-1.19.4 clients (via ViaVersion) get an armor stand
- * hologram per line. Distance checks run off the main thread on snapshots.
+ * hologram per line. Which plates a player sees is re-evaluated every two seconds.
  */
 public class NpcDisplayManager implements Listener {
 
@@ -39,10 +38,9 @@ public class NpcDisplayManager implements Listener {
     private final MainConfig config;
 
     // playerUUID → (npcId → plate entity ids)
-    private final Map<UUID, Map<Integer, int[]>> playerEntities = new ConcurrentHashMap<>();
+    private final Map<UUID, Map<Integer, int[]>> playerEntities = new HashMap<>();
 
     private BukkitTask task;
-    private volatile boolean asyncRunning;
 
     // Cached plate data, rebuilt on reload
     private Component plateText;                  // TextDisplay: all lines joined with \n
@@ -113,98 +111,52 @@ public class NpcDisplayManager implements Listener {
     // ── Periodic tick ────────────────────────────────────────────────────────
 
     private void tick() {
-        if (asyncRunning) {
-            return; // previous iteration still in flight
+        List<LibrarianNpc> npcs = npcManager.getNpcs();
+        if (npcs.isEmpty() && playerEntities.isEmpty()) {
+            return;
         }
-
-        List<PlayerSnapshot> snapshots = new ArrayList<>();
         for (Player player : Bukkit.getOnlinePlayers()) {
-            Location loc = player.getLocation();
-            snapshots.add(new PlayerSnapshot(
-                    player, player.getUniqueId(),
-                    loc.getX(), loc.getY(), loc.getZ(),
-                    player.getWorld(),
-                    PacketFactory.supportsDisplayEntities(player)
-            ));
+            updatePlates(player, npcs);
         }
-        List<LibrarianNpc> npcs = List.copyOf(npcManager.getNpcs());
-
-        asyncRunning = true;
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            try {
-                processSnapshots(snapshots, npcs);
-            } finally {
-                asyncRunning = false;
-            }
-        });
     }
 
-    private void processSnapshots(@NotNull List<PlayerSnapshot> snapshots,
-                                  @NotNull List<LibrarianNpc> npcs) {
-        for (PlayerSnapshot snap : snapshots) {
-            Player freshPlayer = Bukkit.getPlayer(snap.uuid());
-            if (freshPlayer == null || !freshPlayer.isOnline()) {
-                continue;
-            }
-            try {
-                processPlayerSnapshot(snap, npcs);
-            } catch (Exception e) {
-                // Drop this player's plate state; it will be rebuilt on the next tick
-                playerEntities.remove(snap.uuid());
-                plugin.getLogger().log(Level.FINE, "Plate update failed for " + snap.uuid(), e);
-            }
-        }
-        playerEntities.entrySet().removeIf(entry -> entry.getValue().isEmpty());
-    }
-
-    private void processPlayerSnapshot(@NotNull PlayerSnapshot snap,
-                                       @NotNull List<LibrarianNpc> npcs) {
-        Map<Integer, int[]> entities = playerEntities
-                .computeIfAbsent(snap.uuid(), k -> new ConcurrentHashMap<>());
-
+    private void updatePlates(@NotNull Player player, @NotNull List<LibrarianNpc> npcs) {
+        Map<Integer, int[]> plates = playerEntities.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>());
+        Location playerLoc = player.getLocation();
         Set<Integer> visibleNpcIds = new HashSet<>();
 
         for (LibrarianNpc npc : npcs) {
             Location npcLoc = npc.getLocation();
-            if (npcLoc.getWorld() == null || !npcLoc.getWorld().equals(snap.world())) {
+            if (!player.getWorld().equals(npcLoc.getWorld())
+                    || playerLoc.distanceSquared(npcLoc) > viewDistSq) {
                 continue;
             }
-
-            double dx = snap.x() - npcLoc.getX();
-            double dy = snap.y() - npcLoc.getY();
-            double dz = snap.z() - npcLoc.getZ();
-            if (dx * dx + dy * dy + dz * dz > viewDistSq) {
-                continue;
-            }
-
             visibleNpcIds.add(npc.getId());
-            if (!entities.containsKey(npc.getId())) {
-                if (!snap.player().isOnline()) {
-                    return;
-                }
-                entities.put(npc.getId(), spawnPlateFor(snap.player(), npc, snap.textDisplay()));
+            if (!plates.containsKey(npc.getId())) {
+                plates.put(npc.getId(), spawnPlateFor(player, npc));
             }
         }
 
-        entities.entrySet().removeIf(entry -> {
+        plates.entrySet().removeIf(entry -> {
             if (visibleNpcIds.contains(entry.getKey())) {
                 return false;
             }
-            if (snap.player().isOnline()) {
-                PacketFactory.destroyEntities(snap.player(), entry.getValue());
-            }
+            PacketFactory.destroyEntities(player, entry.getValue());
             return true;
         });
+        if (plates.isEmpty()) {
+            playerEntities.remove(player.getUniqueId());
+        }
     }
 
     // ── Spawning ─────────────────────────────────────────────────────────────
 
-    private int[] spawnPlateFor(@NotNull Player player, @NotNull LibrarianNpc npc, boolean textDisplay) {
+    private int[] spawnPlateFor(@NotNull Player player, @NotNull LibrarianNpc npc) {
         double x = npc.getLocation().getX();
         double baseY = npc.getLocation().getY() + yOffset;
         double z = npc.getLocation().getZ();
 
-        if (textDisplay) {
+        if (PacketFactory.supportsDisplayEntities(player)) {
             return new int[]{
                     PacketFactory.spawnPlate(player, x, baseY, z, plateText, bgColor, scale, textFlags)
             };
@@ -228,6 +180,15 @@ public class NpcDisplayManager implements Listener {
         playerEntities.remove(event.getPlayer().getUniqueId());
     }
 
+    /** The client drops all entities on a world change; forget them so they respawn on return. */
+    @EventHandler
+    public void onPlayerChangedWorld(@NotNull PlayerChangedWorldEvent event) {
+        Map<Integer, int[]> plates = playerEntities.remove(event.getPlayer().getUniqueId());
+        if (plates != null) {
+            plates.values().forEach(ids -> PacketFactory.destroyEntities(event.getPlayer(), ids));
+        }
+    }
+
     private void destroyAllPlates() {
         for (Map.Entry<UUID, Map<Integer, int[]>> entry : playerEntities.entrySet()) {
             Player player = Bukkit.getPlayer(entry.getKey());
@@ -238,11 +199,5 @@ public class NpcDisplayManager implements Listener {
             }
         }
         playerEntities.clear();
-    }
-
-    /** Immutable view of a player taken on the main thread for async processing. */
-    private record PlayerSnapshot(Player player, UUID uuid,
-                                  double x, double y, double z,
-                                  World world, boolean textDisplay) {
     }
 }
