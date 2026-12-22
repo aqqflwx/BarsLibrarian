@@ -1,7 +1,6 @@
 package org.aqqflwx.packetlibrarian.shop;
 
 import org.aqqflwx.packetlibrarian.config.MainConfig;
-import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
@@ -16,11 +15,15 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 /**
  * Daily-rotated purchase log ({@code logs/purchases-yyyy-MM-dd.log}).
- * Writes happen off the main thread; files older than the configured
+ * All file access happens on one writer thread, in submission order, and
+ * {@link #close()} waits for queued entries. Files older than the configured
  * retention period are deleted on startup.
  */
 public class PurchaseLogger {
@@ -29,14 +32,17 @@ public class PurchaseLogger {
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static final String FILE_PREFIX = "purchases-";
     private static final String FILE_SUFFIX = ".log";
+    private static final long CLOSE_TIMEOUT_SECONDS = 5L;
 
     private final JavaPlugin plugin;
     private final MainConfig config;
     private final Path logsDir;
+    private final ExecutorService writerThread = Executors.newSingleThreadExecutor(
+            Thread.ofPlatform().name("PacketLibrarian-purchase-log").daemon().factory());
 
+    // Only touched from the writer thread
     private BufferedWriter currentWriter;
     private String currentDate;
-    private volatile boolean shutdown;
 
     public PurchaseLogger(@NotNull JavaPlugin plugin, @NotNull MainConfig config) {
         this.plugin = plugin;
@@ -44,19 +50,14 @@ public class PurchaseLogger {
         this.logsDir = plugin.getDataFolder().toPath().resolve("logs");
 
         if (config.isLoggingEnabled()) {
-            try {
-                Files.createDirectories(logsDir);
-            } catch (IOException e) {
-                plugin.getLogger().log(Level.SEVERE, "Failed to create logs directory", e);
-            }
-            Bukkit.getScheduler().runTaskAsynchronously(plugin, this::cleanOldLogs);
+            writerThread.execute(this::cleanOldLogs);
         }
     }
 
     public void log(@NotNull String playerName, @NotNull UUID uuid,
                     @NotNull String enchantmentKey, int level,
                     double price, double remainingBalance) {
-        if (!config.isLoggingEnabled() || shutdown) {
+        if (!config.isLoggingEnabled() || writerThread.isShutdown()) {
             return;
         }
 
@@ -65,13 +66,15 @@ public class PurchaseLogger {
         String line = String.format("[%s] %s | %s | %s %d | %.0f$ | Баланс: %.0f$",
                 time, playerName, uuid, enchantmentKey, level, price, remainingBalance);
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> write(date, line));
+        writerThread.execute(() -> write(date, line));
     }
 
-    private synchronized void write(@NotNull String date, @NotNull String line) {
+    private void write(@NotNull String date, @NotNull String line) {
         try {
             if (currentWriter == null || !date.equals(currentDate)) {
                 closeWriter();
+                // Logging may have been enabled by a reload, so the folder is not guaranteed to exist
+                Files.createDirectories(logsDir);
                 Path logFile = logsDir.resolve(FILE_PREFIX + date + FILE_SUFFIX);
                 currentWriter = Files.newBufferedWriter(logFile, StandardCharsets.UTF_8,
                         StandardOpenOption.CREATE, StandardOpenOption.APPEND);
@@ -85,9 +88,20 @@ public class PurchaseLogger {
         }
     }
 
-    public synchronized void close() {
-        shutdown = true;
-        closeWriter();
+    /** Writes out everything still queued, then closes the file. */
+    public void close() {
+        if (writerThread.isShutdown()) {
+            return;
+        }
+        writerThread.execute(this::closeWriter);
+        writerThread.shutdown();
+        try {
+            if (!writerThread.awaitTermination(CLOSE_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                plugin.getLogger().warning("Purchase log was not fully written before shutdown");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private void closeWriter() {
@@ -104,6 +118,9 @@ public class PurchaseLogger {
     }
 
     private void cleanOldLogs() {
+        if (!Files.isDirectory(logsDir)) {
+            return;
+        }
         LocalDate cutoff = LocalDate.now().minusDays(config.getRetentionDays());
 
         try (DirectoryStream<Path> files = Files.newDirectoryStream(logsDir, FILE_PREFIX + "*" + FILE_SUFFIX)) {
