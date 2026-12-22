@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Base for all plugin menus. Subclasses fill {@link #pendingItems} in their
+ * Base for all plugin menus. Subclasses {@link #place} items in their
  * constructor; on open the items are revealed in waves radiating from the
  * inventory center. Clicks are ignored until the reveal finishes.
  */
@@ -31,8 +31,7 @@ abstract class AbstractAnimatedGui implements LibrarianGui {
     private static final long WAVE_PERIOD_TICKS = 2L;
 
     protected final GuiManager guiManager;
-    protected final Map<Integer, ItemStack> pendingItems = new LinkedHashMap<>();
-
+    private final Map<Integer, ItemStack> pendingItems = new LinkedHashMap<>();
     private final Inventory inventory;
     private volatile boolean animating = true;
 
@@ -41,12 +40,19 @@ abstract class AbstractAnimatedGui implements LibrarianGui {
         this.inventory = Bukkit.createInventory(this, size, ColorUtil.parse(title));
     }
 
+    /** Queues an item for the reveal; the config marks unusable slots as negative. */
+    protected void place(int slot, @NotNull ItemStack item) {
+        if (slot >= 0) {
+            pendingItems.put(slot, item);
+        }
+    }
+
     /** Decorative glass frame shared by every menu layout. */
     protected void addPanes(@NotNull List<Integer> limeSlots, @NotNull List<Integer> greenSlots) {
         ItemStack lime = new ItemBuilder(Material.LIME_STAINED_GLASS_PANE).name(" ").build();
         ItemStack green = new ItemBuilder(Material.GREEN_STAINED_GLASS_PANE).name(" ").build();
-        limeSlots.forEach(slot -> pendingItems.put(slot, lime));
-        greenSlots.forEach(slot -> pendingItems.put(slot, green));
+        limeSlots.forEach(slot -> place(slot, lime));
+        greenSlots.forEach(slot -> place(slot, green));
     }
 
     /** Opens the (still empty) inventory and starts the reveal animation. */

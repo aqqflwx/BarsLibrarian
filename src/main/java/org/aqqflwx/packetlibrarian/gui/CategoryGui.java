@@ -40,18 +40,18 @@ public class CategoryGui extends AbstractAnimatedGui {
 
         addPanes(category.limeSlots(), category.greenSlots());
 
-        pendingItems.put(category.iconSlot(), new ItemBuilder(category.icon())
+        place(category.iconSlot(), new ItemBuilder(category.icon())
                 .name(category.displayName().strip())
                 .hideFlags()
                 .clearAttributes()
                 .build());
-        pendingItems.put(category.infoSlot(), guiManager.getInfoItem());
-        pendingItems.put(category.backSlot(), guiManager.getBackButton());
+        place(category.infoSlot(), guiManager.getInfoItem());
+        place(category.backSlot(), guiManager.getBackButton());
 
         for (BookDefinition book : category.books()) {
             slotToBook.put(book.slot(), book);
             slotToLevel.put(book.slot(), 1);
-            pendingItems.put(book.slot(), buildBookItem(book, 1));
+            place(book.slot(), buildBookItem(book, 1));
         }
     }
 

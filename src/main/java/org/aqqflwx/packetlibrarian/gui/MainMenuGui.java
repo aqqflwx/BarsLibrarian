@@ -25,10 +25,10 @@ public class MainMenuGui extends AbstractAnimatedGui {
         this.exitSlot = config.getMainMenuExitSlot();
 
         addPanes(config.getMainMenuLimeSlots(), config.getMainMenuGreenSlots());
-        pendingItems.put(infoSlot, guiManager.getInfoItem());
+        place(infoSlot, guiManager.getInfoItem());
 
         for (CategoryDefinition category : config.getCategories()) {
-            pendingItems.put(category.mainMenuSlot(), new ItemBuilder(category.icon())
+            place(category.mainMenuSlot(), new ItemBuilder(category.icon())
                     .name(category.displayName())
                     .lore(category.lore())
                     .hideFlags()
@@ -37,7 +37,7 @@ public class MainMenuGui extends AbstractAnimatedGui {
             slotToCategory.put(category.mainMenuSlot(), category.key());
         }
 
-        pendingItems.put(exitSlot, guiManager.getExitButton());
+        place(exitSlot, guiManager.getExitButton());
     }
 
     @Override

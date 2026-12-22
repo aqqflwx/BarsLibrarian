@@ -20,7 +20,7 @@ public class InfoGui extends AbstractAnimatedGui {
         addPanes(config.getInfoLimeSlots(), config.getInfoGreenSlots());
 
         for (InfoItemDefinition item : config.getInfoItems()) {
-            pendingItems.put(item.slot(), new ItemBuilder(item.icon())
+            place(item.slot(), new ItemBuilder(item.icon())
                     .name(item.displayName())
                     .lore(item.lore())
                     .hideFlags()
@@ -28,7 +28,7 @@ public class InfoGui extends AbstractAnimatedGui {
                     .build());
         }
 
-        pendingItems.put(backSlot, guiManager.getBackButton());
+        place(backSlot, guiManager.getBackButton());
     }
 
     @Override

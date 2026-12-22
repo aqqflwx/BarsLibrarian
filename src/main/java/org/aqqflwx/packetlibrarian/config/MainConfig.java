@@ -31,6 +31,8 @@ public class MainConfig {
 
     @Getter(AccessLevel.NONE)
     private final JavaPlugin plugin;
+    @Getter(AccessLevel.NONE)
+    private final LayoutValidator layout;
 
     // NPC
     private double interactionDistance;
@@ -123,6 +125,7 @@ public class MainConfig {
 
     public MainConfig(@NotNull JavaPlugin plugin) {
         this.plugin = plugin;
+        this.layout = new LayoutValidator(plugin.getLogger());
         reload();
     }
 
@@ -137,7 +140,7 @@ public class MainConfig {
         loadSounds(cfg);
 
         loggingEnabled = cfg.getBoolean("logging.enabled");
-        retentionDays = cfg.getInt("logging.retention-days");
+        retentionDays = Math.max(0, cfg.getInt("logging.retention-days"));
 
         loadCategories(cfg);
     }
@@ -164,18 +167,28 @@ public class MainConfig {
         orbsCount = Math.clamp(cfg.getInt("npc.orbs.count"), 1, 8);
         orbsRadius = cfg.getDouble("npc.orbs.radius");
         orbsSpeed = cfg.getDouble("npc.orbs.speed");
+        if (!(orbsSpeed > 0)) {
+            // Seconds per turn is a divisor: zero would send NaN coordinates to clients
+            double fallback = cfg.getDefaults().getDouble("npc.orbs.speed");
+            plugin.getLogger().warning("'npc.orbs.speed' must be positive, using " + fallback);
+            orbsSpeed = fallback;
+        }
         orbsYOffset = cfg.getDouble("npc.orbs.y-offset");
         orbsViewDistance = cfg.getDouble("npc.orbs.view-distance");
     }
 
     private void loadGui(@NotNull FileConfiguration cfg) {
         mainMenuTitle = cfg.getString("gui.main-menu.title");
-        mainMenuSize = cfg.getInt("gui.main-menu.size");
-        mainMenuInfoSlot = cfg.getInt("gui.main-menu.info-slot");
-        mainMenuExitSlot = cfg.getInt("gui.main-menu.exit-slot");
+        mainMenuSize = layout.size(cfg.getInt("gui.main-menu.size"), "gui.main-menu.size");
+        mainMenuInfoSlot = layout.slot(cfg.getInt("gui.main-menu.info-slot"),
+                mainMenuSize, "gui.main-menu.info-slot");
+        mainMenuExitSlot = layout.slot(cfg.getInt("gui.main-menu.exit-slot"),
+                mainMenuSize, "gui.main-menu.exit-slot");
         mainMenuExitTexture = cfg.getString("gui.main-menu.exit-texture");
-        mainMenuLimeSlots = cfg.getIntegerList("gui.main-menu.lime-slots");
-        mainMenuGreenSlots = cfg.getIntegerList("gui.main-menu.green-slots");
+        mainMenuLimeSlots = layout.slots(cfg.getIntegerList("gui.main-menu.lime-slots"),
+                mainMenuSize, "gui.main-menu.lime-slots");
+        mainMenuGreenSlots = layout.slots(cfg.getIntegerList("gui.main-menu.green-slots"),
+                mainMenuSize, "gui.main-menu.green-slots");
 
         buttonCloseName = cfg.getString("gui.buttons.close-name");
         buttonBackName = cfg.getString("gui.buttons.back-name");
@@ -187,10 +200,12 @@ public class MainConfig {
         infoItemLore = cfg.getStringList("gui.info-item.lore");
 
         infoTitle = cfg.getString("gui.info.title");
-        infoSize = cfg.getInt("gui.info.size");
-        infoBackSlot = cfg.getInt("gui.info.back-slot");
-        infoLimeSlots = orDefault(cfg.getIntegerList("gui.info.lime-slots"), mainMenuLimeSlots);
-        infoGreenSlots = orDefault(cfg.getIntegerList("gui.info.green-slots"), mainMenuGreenSlots);
+        infoSize = layout.size(cfg.getInt("gui.info.size"), "gui.info.size");
+        infoBackSlot = layout.slot(cfg.getInt("gui.info.back-slot"), infoSize, "gui.info.back-slot");
+        infoLimeSlots = layout.slots(orDefault(cfg.getIntegerList("gui.info.lime-slots"), mainMenuLimeSlots),
+                infoSize, "gui.info.lime-slots");
+        infoGreenSlots = layout.slots(orDefault(cfg.getIntegerList("gui.info.green-slots"), mainMenuGreenSlots),
+                infoSize, "gui.info.green-slots");
         infoItems = loadInfoItems(cfg.getConfigurationSection("gui.info.items"));
 
         bookTemplateName = cfg.getString("gui.book-template.name");
@@ -237,8 +252,12 @@ public class MainConfig {
             if (item == null) {
                 continue;
             }
+            int slot = layout.slot(item.getInt("slot", 0), infoSize, "gui.info.items." + key + ".slot");
+            if (slot == LayoutValidator.NO_SLOT) {
+                continue;
+            }
             result.add(InfoItemDefinition.builder()
-                    .slot(item.getInt("slot", 0))
+                    .slot(slot)
                     .icon(matchMaterial(item.getString("icon"), Material.PAPER, "gui.info.items." + key + ".icon"))
                     .displayName(item.getString("display-name", key))
                     .lore(item.getStringList("lore"))
@@ -264,20 +283,23 @@ public class MainConfig {
             if (section == null) {
                 continue;
             }
+            String path = "categories." + key;
+            int size = layout.size(section.getInt("size", 54), path + ".size");
             CategoryDefinition category = CategoryDefinition.builder()
                     .key(key)
                     .displayName(section.getString("display-name", key))
-                    .icon(matchMaterial(section.getString("icon"), Material.BOOK, "categories." + key + ".icon"))
+                    .icon(matchMaterial(section.getString("icon"), Material.BOOK, path + ".icon"))
                     .lore(section.getStringList("lore"))
-                    .mainMenuSlot(section.getInt("main-menu-slot", 0))
+                    .mainMenuSlot(layout.slot(section.getInt("main-menu-slot", 0),
+                            mainMenuSize, path + ".main-menu-slot"))
                     .title(section.getString("title", key))
-                    .size(section.getInt("size", 54))
-                    .iconSlot(section.getInt("icon-slot", 3))
-                    .infoSlot(section.getInt("info-slot", 5))
-                    .backSlot(section.getInt("back-slot", 49))
-                    .limeSlots(section.getIntegerList("lime-slots"))
-                    .greenSlots(section.getIntegerList("green-slots"))
-                    .books(loadBooks(key, section.getConfigurationSection("books")))
+                    .size(size)
+                    .iconSlot(layout.slot(section.getInt("icon-slot", 3), size, path + ".icon-slot"))
+                    .infoSlot(layout.slot(section.getInt("info-slot", 5), size, path + ".info-slot"))
+                    .backSlot(layout.slot(section.getInt("back-slot", size - 5), size, path + ".back-slot"))
+                    .limeSlots(layout.slots(section.getIntegerList("lime-slots"), size, path + ".lime-slots"))
+                    .greenSlots(layout.slots(section.getIntegerList("green-slots"), size, path + ".green-slots"))
+                    .books(loadBooks(key, section.getConfigurationSection("books"), size))
                     .build();
 
             loaded.add(category);
@@ -292,7 +314,8 @@ public class MainConfig {
     }
 
     private @NotNull List<BookDefinition> loadBooks(@NotNull String categoryKey,
-                                                    @Nullable ConfigurationSection books) {
+                                                    @Nullable ConfigurationSection books,
+                                                    int menuSize) {
         if (books == null) {
             return List.of();
         }
@@ -311,6 +334,12 @@ public class MainConfig {
                 continue;
             }
 
+            int slot = layout.slot(book.getInt("slot", 0), menuSize,
+                    "categories." + categoryKey + ".books." + key + ".slot");
+            if (slot == LayoutValidator.NO_SLOT) {
+                continue;
+            }
+
             int maxLevel = Math.max(1, book.getInt("max-level", 1));
             Map<Integer, Double> prices;
             try {
@@ -324,7 +353,7 @@ public class MainConfig {
                     .key(key)
                     .enchantment(enchantment)
                     .enchantmentName(book.getString("enchantment-name", key))
-                    .slot(book.getInt("slot", 0))
+                    .slot(slot)
                     .maxLevel(maxLevel)
                     .prices(prices)
                     .description(book.getStringList("description"))
@@ -354,8 +383,8 @@ public class MainConfig {
     private @NotNull Material matchMaterial(@Nullable String name, @NotNull Material fallback,
                                             @NotNull String path) {
         Material material = name == null ? null : Material.matchMaterial(name);
-        if (material == null) {
-            plugin.getLogger().warning("Unknown material '" + name + "' at '" + path + "', using " + fallback);
+        if (material == null || material.isAir() || !material.isItem()) {
+            plugin.getLogger().warning("Unknown item material '" + name + "' at '" + path + "', using " + fallback);
             return fallback;
         }
         return material;
