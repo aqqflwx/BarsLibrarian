@@ -31,12 +31,23 @@ public final class PacketLibrarian extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        if (!setupEconomy()) {
-            getLogger().severe("Vault economy provider not found, disabling plugin.");
-            getServer().getPluginManager().disablePlugin(this);
+        if (setupEconomy()) {
+            start();
             return;
         }
+        // The economy plugin may simply be enabled after this one. The first tick runs once
+        // every plugin is up, so a provider still missing by then is really missing.
+        Bukkit.getScheduler().runTask(this, () -> {
+            if (setupEconomy()) {
+                start();
+                return;
+            }
+            getLogger().severe("Vault economy provider not found, disabling plugin.");
+            getServer().getPluginManager().disablePlugin(this);
+        });
+    }
 
+    private void start() {
         MainConfig config = new MainConfig(this);
 
         purchaseLogger = new PurchaseLogger(this, config);
@@ -104,9 +115,6 @@ public final class PacketLibrarian extends JavaPlugin {
     }
 
     private boolean setupEconomy() {
-        if (getServer().getPluginManager().getPlugin("Vault") == null) {
-            return false;
-        }
         RegisteredServiceProvider<Economy> provider =
                 getServer().getServicesManager().getRegistration(Economy.class);
         if (provider == null) {
