@@ -19,8 +19,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
 /**
- * Intercepts right-clicks on virtual NPC entities. Runs on a netty thread:
- * only thread-safe lookups happen here, the GUI opens on the main thread.
+ * Intercepts clicks on virtual NPC entities. Packets arrive on a netty thread, where
+ * only the NPC lookup and the cooldown happen; everything that touches the Bukkit API
+ * (permission, distance, opening the GUI) runs on the main thread.
  */
 public class NpcInteractListener extends PacketListenerAbstract {
 
@@ -50,12 +51,6 @@ public class NpcInteractListener extends PacketListenerAbstract {
         }
 
         WrapperPlayClientInteractEntity wrapper = new WrapperPlayClientInteractEntity(event);
-
-        // The client sends both INTERACT and INTERACT_AT for one click — handle only INTERACT
-        if (wrapper.getAction() != WrapperPlayClientInteractEntity.InteractAction.INTERACT) {
-            return;
-        }
-
         LibrarianNpc npc = npcManager.getNpcByEntityId(wrapper.getEntityId());
         if (npc == null) {
             return;
@@ -64,8 +59,25 @@ public class NpcInteractListener extends PacketListenerAbstract {
         // The entity does not exist server-side — never let the server process this packet
         event.setCancelled(true);
 
-        Player player = Bukkit.getPlayer(event.getUser().getUUID());
+        // The client sends both INTERACT and INTERACT_AT for one click — handle only INTERACT
+        if (wrapper.getAction() != WrapperPlayClientInteractEntity.InteractAction.INTERACT) {
+            return;
+        }
+
+        UUID uuid = event.getUser().getUUID();
+        if (uuid == null || isOnCooldown(uuid)) {
+            return;
+        }
+        Bukkit.getScheduler().runTask(plugin, () -> openGui(uuid, npc));
+    }
+
+    private void openGui(@NotNull UUID uuid, @NotNull LibrarianNpc npc) {
+        Player player = Bukkit.getPlayer(uuid);
         if (player == null || !player.hasPermission(Permissions.USE)) {
+            return;
+        }
+        // The NPC may have been removed between the click and this tick
+        if (npcManager.getNpcByEntityId(npc.getEntityId()) != npc) {
             return;
         }
 
@@ -79,11 +91,7 @@ public class NpcInteractListener extends PacketListenerAbstract {
             return;
         }
 
-        if (isOnCooldown(player.getUniqueId())) {
-            return;
-        }
-
-        Bukkit.getScheduler().runTask(plugin, () -> openGuiHandler.accept(player, npcLoc));
+        openGuiHandler.accept(player, npcLoc);
     }
 
     public void removeCooldown(@NotNull UUID uuid) {
