@@ -20,9 +20,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Typed snapshot of config.yml, rebuilt atomically on {@link #reload()}.
- * Missing keys fall back to the defaults bundled in the jar — Bukkit merges
- * them automatically, so code-level defaults stay minimal.
+ * Typed view of config.yml, re-read field by field on {@link #reload()}, main thread only.
+ * Missing keys fall back to the config.yml bundled in the jar. This only works for getters
+ * called without an explicit default, so none of the fixed paths below pass one.
  */
 @Getter
 public class MainConfig {
@@ -136,8 +136,8 @@ public class MainConfig {
         loadMessages(cfg);
         loadSounds(cfg);
 
-        loggingEnabled = cfg.getBoolean("logging.enabled", true);
-        retentionDays = cfg.getInt("logging.retention-days", 7);
+        loggingEnabled = cfg.getBoolean("logging.enabled");
+        retentionDays = cfg.getInt("logging.retention-days");
 
         loadCategories(cfg);
     }
@@ -147,95 +147,84 @@ public class MainConfig {
     }
 
     private void loadNpc(@NotNull FileConfiguration cfg) {
-        interactionDistance = cfg.getDouble("npc.interaction-distance", 5.0);
+        interactionDistance = cfg.getDouble("npc.interaction-distance");
 
         plateLines = cfg.getStringList("npc.plate.lines");
         if (plateLines.isEmpty()) {
-            plateLines = List.of("&#FFD700📖  &f&nБиблиотекарь");
+            plateLines = List.of("&fБиблиотекарь");
         }
-        plateBgColor = parseArgb(cfg.getString("npc.plate.background-color", "C0101010"));
-        plateShadow = cfg.getBoolean("npc.plate.shadow", true);
-        plateSeeThrough = cfg.getBoolean("npc.plate.see-through", false);
-        plateScale = (float) cfg.getDouble("npc.plate.scale", 0.7);
-        plateYOffset = cfg.getDouble("npc.plate.y-offset", 2.3);
-        plateViewDistance = cfg.getDouble("npc.plate.view-distance", 32.0);
+        plateBgColor = parseArgb(cfg.getString("npc.plate.background-color"));
+        plateShadow = cfg.getBoolean("npc.plate.shadow");
+        plateSeeThrough = cfg.getBoolean("npc.plate.see-through");
+        plateScale = (float) cfg.getDouble("npc.plate.scale");
+        plateYOffset = cfg.getDouble("npc.plate.y-offset");
+        plateViewDistance = cfg.getDouble("npc.plate.view-distance");
 
-        orbsEnabled = cfg.getBoolean("npc.orbs.enabled", true);
-        orbsCount = Math.clamp(cfg.getInt("npc.orbs.count", 3), 1, 8);
-        orbsRadius = cfg.getDouble("npc.orbs.radius", 1.2);
-        orbsSpeed = cfg.getDouble("npc.orbs.speed", 3.0);
-        orbsYOffset = cfg.getDouble("npc.orbs.y-offset", 1.0);
-        orbsViewDistance = cfg.getDouble("npc.orbs.view-distance", 32.0);
+        orbsEnabled = cfg.getBoolean("npc.orbs.enabled");
+        orbsCount = Math.clamp(cfg.getInt("npc.orbs.count"), 1, 8);
+        orbsRadius = cfg.getDouble("npc.orbs.radius");
+        orbsSpeed = cfg.getDouble("npc.orbs.speed");
+        orbsYOffset = cfg.getDouble("npc.orbs.y-offset");
+        orbsViewDistance = cfg.getDouble("npc.orbs.view-distance");
     }
 
     private void loadGui(@NotNull FileConfiguration cfg) {
-        mainMenuTitle = cfg.getString("gui.main-menu.title", "Библиотекарь");
-        mainMenuSize = cfg.getInt("gui.main-menu.size", 54);
-        mainMenuInfoSlot = cfg.getInt("gui.main-menu.info-slot", 4);
-        mainMenuExitSlot = cfg.getInt("gui.main-menu.exit-slot", 49);
-        mainMenuExitTexture = cfg.getString("gui.main-menu.exit-texture", "");
+        mainMenuTitle = cfg.getString("gui.main-menu.title");
+        mainMenuSize = cfg.getInt("gui.main-menu.size");
+        mainMenuInfoSlot = cfg.getInt("gui.main-menu.info-slot");
+        mainMenuExitSlot = cfg.getInt("gui.main-menu.exit-slot");
+        mainMenuExitTexture = cfg.getString("gui.main-menu.exit-texture");
         mainMenuLimeSlots = cfg.getIntegerList("gui.main-menu.lime-slots");
         mainMenuGreenSlots = cfg.getIntegerList("gui.main-menu.green-slots");
 
-        buttonCloseName = cfg.getString("gui.buttons.close-name", "<#EF5350>✘ Закрыть");
-        buttonBackName = cfg.getString("gui.buttons.back-name", "<#81C784>← Назад");
+        buttonCloseName = cfg.getString("gui.buttons.close-name");
+        buttonBackName = cfg.getString("gui.buttons.back-name");
         buttonBackLore = cfg.getStringList("gui.buttons.back-lore");
 
         infoItemIcon = matchMaterial(cfg.getString("gui.info-item.icon"),
                 Material.KNOWLEDGE_BOOK, "gui.info-item.icon");
-        infoItemDisplayName = cfg.getString("gui.info-item.display-name", "<yellow>Библиотека знаний");
+        infoItemDisplayName = cfg.getString("gui.info-item.display-name");
         infoItemLore = cfg.getStringList("gui.info-item.lore");
 
-        infoTitle = cfg.getString("gui.info.title", "Библиотека знаний");
-        infoSize = cfg.getInt("gui.info.size", 54);
-        infoBackSlot = cfg.getInt("gui.info.back-slot", 49);
+        infoTitle = cfg.getString("gui.info.title");
+        infoSize = cfg.getInt("gui.info.size");
+        infoBackSlot = cfg.getInt("gui.info.back-slot");
         infoLimeSlots = orDefault(cfg.getIntegerList("gui.info.lime-slots"), mainMenuLimeSlots);
         infoGreenSlots = orDefault(cfg.getIntegerList("gui.info.green-slots"), mainMenuGreenSlots);
         infoItems = loadInfoItems(cfg.getConfigurationSection("gui.info.items"));
 
-        bookTemplateName = cfg.getString("gui.book-template.name", "{enchantment} {level}");
+        bookTemplateName = cfg.getString("gui.book-template.name");
         bookTemplateLore = orDefault(cfg.getStringList("gui.book-template.lore"), List.of("{description}"));
-        bookTemplateSingleLevelName = cfg.getString("gui.book-template.single-level-name", bookTemplateName);
+        bookTemplateSingleLevelName = cfg.getString("gui.book-template.single-level-name");
         bookTemplateSingleLevelLore = orDefault(cfg.getStringList("gui.book-template.single-level-lore"), bookTemplateLore);
-        bookTemplateLoreCanAfford = cfg.getString("gui.book-template.lore-can-afford", "<#4CAF50>▸ ЛКМ/ПКМ — Купить");
-        bookTemplateLoreNoMoney = cfg.getString("gui.book-template.lore-no-money", "<#EF5350>✘ Недостаточно средств");
-        bookTemplateLoreToggleLevel = cfg.getString("gui.book-template.lore-toggle-level", "<#A5D6A7>▸ Q — Сменить уровень");
+        bookTemplateLoreCanAfford = cfg.getString("gui.book-template.lore-can-afford");
+        bookTemplateLoreNoMoney = cfg.getString("gui.book-template.lore-no-money");
+        bookTemplateLoreToggleLevel = cfg.getString("gui.book-template.lore-toggle-level");
 
-        levelToggleCooldownMs = cfg.getLong("gui.level-toggle-cooldown-ms", 350L);
+        levelToggleCooldownMs = cfg.getLong("gui.level-toggle-cooldown-ms");
     }
 
     private void loadMessages(@NotNull FileConfiguration cfg) {
-        msgPurchaseSuccess = cfg.getString("messages.purchase-success",
-                "<#DDB300>ⓘ <#FCFCE3>Вы приобрели {book} за {price} ⛃");
-        msgNoMoney = cfg.getString("messages.purchase-no-money",
-                "<#DDB300>ⓘ <#FCFCE3>Недостаточно средств. Нужно: <#FFD54F>{price} ⛃");
-        msgInventoryFull = cfg.getString("messages.purchase-inventory-full",
-                "<#DDB300>ⓘ <#FCFCE3>Ваш инвентарь переполнен!");
-        msgNpcSpawned = cfg.getString("messages.npc-spawned",
-                "<#DDB300>ⓘ <#FCFCE3>Библиотекарь создан.");
-        msgNpcRemoved = cfg.getString("messages.npc-removed",
-                "<#DDB300>ⓘ <#FCFCE3>Библиотекарь удалён.");
-        msgNpcNoneNearby = cfg.getString("messages.npc-none-nearby",
-                "<#DDB300>ⓘ <#FCFCE3>Рядом нет NPC-Библиотекарей.");
-        msgNpcListEmpty = cfg.getString("messages.npc-list-empty",
-                "<#DDB300>ⓘ <#FCFCE3>NPC-Библиотекарей не найдено.");
-        msgNpcListHeader = cfg.getString("messages.npc-list-header",
-                "<#4CAF50>✦ <#E8F5E9>Список NPC-Библиотекарей:");
-        msgNpcListEntry = cfg.getString("messages.npc-list-entry",
-                "<#81C784>#{id} <#A5D6A7>— {world} <#E8F5E9>{x} {y} {z}");
-        msgConfigReloaded = cfg.getString("messages.config-reloaded",
-                "<#DDB300>ⓘ <#FCFCE3>Конфигурация перезагружена.");
-        msgNoPermission = cfg.getString("messages.no-permission",
-                "<#DDB300>ⓘ <#FCFCE3>У вас нет прав для этого.");
+        msgPurchaseSuccess = cfg.getString("messages.purchase-success");
+        msgNoMoney = cfg.getString("messages.purchase-no-money");
+        msgInventoryFull = cfg.getString("messages.purchase-inventory-full");
+        msgNpcSpawned = cfg.getString("messages.npc-spawned");
+        msgNpcRemoved = cfg.getString("messages.npc-removed");
+        msgNpcNoneNearby = cfg.getString("messages.npc-none-nearby");
+        msgNpcListEmpty = cfg.getString("messages.npc-list-empty");
+        msgNpcListHeader = cfg.getString("messages.npc-list-header");
+        msgNpcListEntry = cfg.getString("messages.npc-list-entry");
+        msgConfigReloaded = cfg.getString("messages.config-reloaded");
+        msgNoPermission = cfg.getString("messages.no-permission");
     }
 
     private void loadSounds(@NotNull FileConfiguration cfg) {
-        soundOpenMenu = cfg.getString("sounds.open-menu", "item.book.page_turn");
-        soundPurchaseSuccess = cfg.getString("sounds.purchase-success", "entity.experience_orb.pickup");
-        soundPurchaseError = cfg.getString("sounds.purchase-error", "entity.villager.no");
-        soundClickCategory = cfg.getString("sounds.click-category", "item.book.page_turn");
-        soundClickBack = cfg.getString("sounds.click-back", "item.book.page_turn");
-        soundLevelToggle = cfg.getString("sounds.level-toggle", "ui.button.click");
+        soundOpenMenu = cfg.getString("sounds.open-menu");
+        soundPurchaseSuccess = cfg.getString("sounds.purchase-success");
+        soundPurchaseError = cfg.getString("sounds.purchase-error");
+        soundClickCategory = cfg.getString("sounds.click-category");
+        soundClickBack = cfg.getString("sounds.click-back");
+        soundLevelToggle = cfg.getString("sounds.level-toggle");
     }
 
     private @NotNull List<InfoItemDefinition> loadInfoItems(@Nullable ConfigurationSection items) {
