@@ -50,7 +50,7 @@ public class MainMenuGui extends AbstractAnimatedGui {
         if (slot == infoSlot) {
             guiManager.openInfo(player);
         } else if (slot == exitSlot) {
-            player.closeInventory();
+            guiManager.closeMenu(player);
         }
     }
 }

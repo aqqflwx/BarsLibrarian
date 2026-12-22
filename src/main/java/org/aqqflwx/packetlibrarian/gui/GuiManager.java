@@ -10,9 +10,11 @@ import org.aqqflwx.packetlibrarian.util.SoundUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
@@ -69,19 +71,42 @@ public class GuiManager {
 
     /** Back navigation: re-opens the main menu keeping the stored NPC anchor. */
     public void openMainMenu(@NotNull Player player) {
-        open(player, new MainMenuGui(this), config.getSoundClickBack());
+        runAfterClick(player, () -> open(player, new MainMenuGui(this), config.getSoundClickBack()));
     }
 
     public void openCategory(@NotNull Player player, @NotNull String categoryKey) {
-        CategoryDefinition category = config.getCategory(categoryKey);
-        if (category == null) {
-            return;
-        }
-        open(player, new CategoryGui(this, category, player), config.getSoundClickCategory());
+        runAfterClick(player, () -> {
+            CategoryDefinition category = config.getCategory(categoryKey);
+            if (category != null) {
+                open(player, new CategoryGui(this, category, player), config.getSoundClickCategory());
+            }
+        });
     }
 
     public void openInfo(@NotNull Player player) {
-        open(player, new InfoGui(this), config.getSoundClickCategory());
+        runAfterClick(player, () -> open(player, new InfoGui(this), config.getSoundClickCategory()));
+    }
+
+    public void closeMenu(@NotNull Player player) {
+        runAfterClick(player, player::closeInventory);
+    }
+
+    /**
+     * Bukkit forbids opening or closing inventories inside InventoryClickEvent, so the
+     * change waits for the next tick. It is dropped if the player has left or is no longer
+     * in the menu they clicked, which also collapses double clicks into one transition.
+     */
+    private void runAfterClick(@NotNull Player player, @NotNull Runnable action) {
+        InventoryHolder clickedMenu = openMenuOf(player);
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline() && openMenuOf(player) == clickedMenu) {
+                action.run();
+            }
+        });
+    }
+
+    private static @Nullable InventoryHolder openMenuOf(@NotNull Player player) {
+        return player.getOpenInventory().getTopInventory().getHolder();
     }
 
     private void open(@NotNull Player player, @NotNull AbstractAnimatedGui gui, @NotNull String soundKey) {
@@ -121,10 +146,10 @@ public class GuiManager {
         toggleCooldowns.remove(playerId);
     }
 
-    /** Closes every plugin menu; used before reload and on disable. */
+    /** Closes every plugin menu at once; used before reload and on disable, never from a click. */
     public void closeAllGuis() {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (player.getOpenInventory().getTopInventory().getHolder() instanceof LibrarianGui) {
+            if (openMenuOf(player) instanceof LibrarianGui) {
                 player.closeInventory();
             }
         }

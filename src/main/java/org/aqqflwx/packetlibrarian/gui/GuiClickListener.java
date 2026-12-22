@@ -53,7 +53,7 @@ public class GuiClickListener implements Listener {
         Bukkit.getScheduler().runTask(plugin, player::updateInventory);
 
         if (!guiManager.isPlayerNearNpc(player)) {
-            player.closeInventory();
+            guiManager.closeMenu(player);
             return;
         }
 
