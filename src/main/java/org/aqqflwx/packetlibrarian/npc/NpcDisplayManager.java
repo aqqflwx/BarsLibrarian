@@ -172,7 +172,6 @@ public class NpcDisplayManager implements Listener {
         return ids;
     }
 
-
     // ── Cleanup ──────────────────────────────────────────────────────────────
 
     @EventHandler
