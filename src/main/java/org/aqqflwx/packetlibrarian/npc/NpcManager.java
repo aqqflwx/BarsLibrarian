@@ -11,10 +11,13 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.world.WorldLoadEvent;
+import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
@@ -27,9 +30,11 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
@@ -47,6 +52,8 @@ public class NpcManager implements Listener {
     private final JavaPlugin plugin;
     private final Map<Integer, LibrarianNpc> npcsByEntityId = new ConcurrentHashMap<>();
     private final List<LibrarianNpc> npcs = new ArrayList<>();
+    /** NPCs whose world is not loaded: kept out of the game but never dropped from storage. */
+    private final Map<Integer, StoredLocation> dormantNpcs = new TreeMap<>();
     private final File locationsFile;
     private final Random random = new Random();
 
@@ -80,6 +87,7 @@ public class NpcManager implements Listener {
     public void loadNpcs() {
         npcs.clear();
         npcsByEntityId.clear();
+        dormantNpcs.clear();
         nextId = 1;
 
         // Clean up an orphaned temp file left by a previous crash
@@ -112,24 +120,18 @@ public class NpcManager implements Listener {
                 continue;
             }
 
-            String worldName = npcSection.getString("world");
-            World world = worldName != null ? Bukkit.getWorld(worldName) : null;
+            // Ids of dormant NPCs count too, otherwise a new NPC could overwrite their entry
+            nextId = Math.max(nextId, id + 1);
+
+            StoredLocation stored = StoredLocation.read(npcSection);
+            World world = stored.world() != null ? Bukkit.getWorld(stored.world()) : null;
             if (world == null) {
-                plugin.getLogger().warning("World '" + worldName + "' not found for NPC " + id + ", skipping");
+                plugin.getLogger().warning("World '" + stored.world() + "' is not loaded, NPC " + id
+                        + " will appear once it is");
+                dormantNpcs.put(id, stored);
                 continue;
             }
-
-            Location location = new Location(world,
-                    npcSection.getDouble("x"),
-                    npcSection.getDouble("y"),
-                    npcSection.getDouble("z"),
-                    (float) npcSection.getDouble("yaw", 0.0),
-                    0.0f);
-            register(new LibrarianNpc(id, location));
-
-            if (id >= nextId) {
-                nextId = id + 1;
-            }
+            register(new LibrarianNpc(id, stored.toLocation(world)));
         }
 
         plugin.getLogger().info("Loaded " + npcs.size() + " NPC(s) from locations.yml");
@@ -139,16 +141,9 @@ public class NpcManager implements Listener {
     public void saveLocations() {
         YamlConfiguration config = new YamlConfiguration();
         for (LibrarianNpc npc : npcs) {
-            String path = "npcs." + npc.getId();
-            Location loc = npc.getLocation();
-            if (loc.getWorld() != null) {
-                config.set(path + ".world", loc.getWorld().getName());
-            }
-            config.set(path + ".x", loc.getX());
-            config.set(path + ".y", loc.getY());
-            config.set(path + ".z", loc.getZ());
-            config.set(path + ".yaw", (double) loc.getYaw());
+            StoredLocation.of(npc.getLocation()).write(config.createSection("npcs." + npc.getId()));
         }
+        dormantNpcs.forEach((id, stored) -> stored.write(config.createSection("npcs." + id)));
 
         try {
             File tempFile = new File(plugin.getDataFolder(), "locations.yml.tmp");
@@ -345,6 +340,39 @@ public class NpcManager implements Listener {
         world.spawnParticle(Particle.DUST,
                 center.getX() + ox, center.getY() + oy, center.getZ() + oz,
                 1, 0, 0, 0, 0, dust);
+    }
+
+    // ── World loading ───────────────────────────────────────────────────────
+
+    @EventHandler
+    public void onWorldLoad(@NotNull WorldLoadEvent event) {
+        World world = event.getWorld();
+        Iterator<Map.Entry<Integer, StoredLocation>> iterator = dormantNpcs.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<Integer, StoredLocation> entry = iterator.next();
+            if (!world.getName().equals(entry.getValue().world())) {
+                continue;
+            }
+            iterator.remove();
+            LibrarianNpc npc = new LibrarianNpc(entry.getKey(), entry.getValue().toLocation(world));
+            register(npc);
+            npc.spawnForAll();
+        }
+    }
+
+    /** A Location throws once its world is unloaded, so such NPCs must leave the active list. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onWorldUnload(@NotNull WorldUnloadEvent event) {
+        World world = event.getWorld();
+        npcs.removeIf(npc -> {
+            if (!world.equals(npc.getLocation().getWorld())) {
+                return false;
+            }
+            npc.destroyForAll();
+            npcsByEntityId.remove(npc.getEntityId());
+            dormantNpcs.put(npc.getId(), StoredLocation.of(npc.getLocation()));
+            return true;
+        });
     }
 
     // ── Re-spawn packets on player state changes ────────────────────────────
