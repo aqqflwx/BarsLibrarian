@@ -102,7 +102,8 @@ public class OrbAnimationManager implements Listener {
         tickCount++;
 
         List<LibrarianNpc> npcs = npcManager.getNpcs();
-        if (npcs.isEmpty()) {
+        // Keep going while orbs are still tracked: the last NPC may have just been removed
+        if (npcs.isEmpty() && playerOrbs.isEmpty()) {
             return;
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
