@@ -26,6 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
@@ -137,7 +138,10 @@ public class NpcManager implements Listener {
         plugin.getLogger().info("Loaded " + npcs.size() + " NPC(s) from locations.yml");
     }
 
-    /** Saves all NPC locations via temp file + atomic move so a crash cannot corrupt the data. */
+    /**
+     * Saves all NPC locations via a temp file, so a crash mid-write cannot corrupt the data.
+     * The final move is atomic wherever the file system supports it.
+     */
     public void saveLocations() {
         YamlConfiguration config = new YamlConfiguration();
         for (LibrarianNpc npc : npcs) {
@@ -148,7 +152,11 @@ public class NpcManager implements Listener {
         try {
             File tempFile = new File(plugin.getDataFolder(), "locations.yml.tmp");
             config.save(tempFile);
-            Files.move(tempFile.toPath(), locationsFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            try {
+                Files.move(tempFile.toPath(), locationsFile.toPath(), StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(tempFile.toPath(), locationsFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException e) {
             plugin.getLogger().log(Level.SEVERE, "Failed to save locations.yml", e);
         }
