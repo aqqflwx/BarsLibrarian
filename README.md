@@ -73,8 +73,8 @@ categories:
   armor:
     main-menu-slot: 21
     icon: IRON_CHESTPLATE
-    display-name: "<#4CAF50>🛡 <#E8F5E9>Броня и доспехи"
-    title: "<#089800>⟢ <dark_gray>| <#089800><underlined>Библиотекарь</underlined> ⌯ 🛡"
+    display-name: "<green>Броня"
+    title: "<dark_green>Библиотекарь <dark_gray>» Броня"
     size: 54
     books:
       protection:
@@ -85,8 +85,8 @@ categories:
         price-1: 3000
         price-2: 4500
         description:
-          - "<#A5D6A7>Укрепляет броню, снижая"
-          - "<#A5D6A7>входящий урон от любых атак."
+          - "<gray>Укрепляет броню, снижая"
+          - "<gray>входящий урон от любых атак."
 ```
 
 Неизвестные зачарования и материалы логируются с предупреждением и пропускаются — опечатка в конфиге не уронит плагин.

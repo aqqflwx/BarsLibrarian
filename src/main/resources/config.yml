@@ -7,12 +7,10 @@ npc:
   interaction-distance: 5.0
   plate:
     lines:
-      - "&#FFD700📖  &f&nБиблиотекарь"
-      - "&#00DB00&m━━━━━━━━━━━━━━━━━━━━━"
-      - "&#AAAAAA Каждая книга здесь — осколок"
-      - "&#AAAAAA силы, ожидающий достойного"
-      - '&#AAAAAA владельца.'
-    background-color: "C0101010"
+      - "&6📖 &fБиблиотекарь"
+      - "&7Магазин зачарованных книг"
+      - "&8ПКМ — открыть"
+    background-color: "80000000"
     shadow: true
     see-through: false
     scale: 0.7
@@ -31,7 +29,7 @@ npc:
 # ── GUI ──────────────────────────────
 gui:
   main-menu:
-    title: "<#089800>⟢ <dark_gray>| <#089800><underlined>Библиотекарь"
+    title: "<dark_green>Библиотекарь"
     size: 54
     info-slot: 4
     exit-slot: 49
@@ -42,27 +40,27 @@ gui:
 
   # ── Общие кнопки навигации ───
   buttons:
-    close-name: "<#EF5350>✘ Закрыть"
-    back-name: "<#81C784>← Назад"
+    close-name: "<red>✘ Закрыть"
+    back-name: "<green>← Назад"
     back-lore:
-      - "<#A5D6A7>Вернуться в главное меню"
+      - "<gray>Вернуться в главное меню"
 
   # ── Кнопка «Как это работает?» в главном меню / подменю категорий ───
   info-item:
     icon: KNOWLEDGE_BOOK
-    display-name: "<yellow>Библиотека знаний"
+    display-name: "<yellow>Как это работает?"
     lore:
-      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
-      - " <#A5D6A7>Узнайте, как приобретать"
-      - "   <#A5D6A7>и использовать книги."
-      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - "<dark_gray><strikethrough>                                "
+      - "<gray>Как покупать книги, менять"
+      - "<gray>их уровень и применять."
+      - "<dark_gray><strikethrough>                                "
       - ""
-      - "<#81C784>▶ <#E8F5E9>Нажмите, чтобы открыть"
+      - "<green>» <white>Нажмите, чтобы открыть"
       - ""
 
   # ── Подменю «Как это работает?» ───
   info:
-    title: "<#089800>⟢ <dark_gray>| <#089800><underlined>Библиотека</underlined> <#089800><underlined>знаний"
+    title: "<dark_green>Как это работает?"
     size: 54
     back-slot: 49
     lime-slots: [10, 16, 37, 43]
@@ -73,58 +71,57 @@ gui:
         icon: WRITABLE_BOOK
         display-name: "<yellow>Как получить книгу?"
         lore:
-          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - "<dark_gray><strikethrough>                                "
           - ""
-          - " <#81C784><bold>◢</bold> <#E8F5E9>Откройте <#81C784>категорию"
-          - " <#81C784><bold>◢</bold> <#E8F5E9>Найдите нужное <#81C784>зачарование"
-          - " <#81C784><bold>◢</bold> <#E8F5E9>Нажмите <#FFD54F>ЛКМ<#E8F5E9> или <#FFD54F>ПКМ<#E8F5E9> для покупки"
+          - " <dark_gray>• <white>Откройте <green>категорию"
+          - " <dark_gray>• <white>Найдите нужное <green>зачарование"
+          - " <dark_gray>• <white>Нажмите <gold>ЛКМ<white> или <gold>ПКМ<white> для покупки"
           - ""
-          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - "<dark_gray><strikethrough>                                "
           - ""
       how-to-level:
         slot: 22
         icon: EXPERIENCE_BOTTLE
         display-name: "<yellow>Как сменить уровень?"
         lore:
-          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - "<dark_gray><strikethrough>                                "
           - ""
-          - " <#81C784><bold>◢</bold> <#E8F5E9>Наведите курсор на <#81C784>книгу"
-          - " <#81C784><bold>◢</bold> <#E8F5E9>Нажмите <#FFD54F>Q<#E8F5E9> — уровень и цена"
-          - "    <#E8F5E9>изменятся"
+          - " <dark_gray>• <white>Наведите курсор на <green>книгу"
+          - " <dark_gray>• <white>Нажмите <gold>Q<white> — уровень и цена"
+          - "    <white>изменятся"
           - ""
-          - " <#A5D6A7><italic>Не все зачарования имеют"
-          - " <#A5D6A7><italic>несколько уровней."
+          - " <gray><italic>Не все зачарования имеют"
+          - " <gray><italic>несколько уровней."
           - ""
-          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - "<dark_gray><strikethrough>                                "
           - ""
       how-to-apply:
         slot: 23
         icon: ANVIL
         display-name: "<yellow>Как наложить зачарование?"
         lore:
-          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - "<dark_gray><strikethrough>                                "
           - ""
-          - " <#81C784><bold>◢</bold> <#E8F5E9>Положите <#81C784>книгу<#E8F5E9> и <#81C784>предмет"
-          - "    <#E8F5E9>на <#81C784>наковальню"
-          - " <#81C784><bold>◢</bold> <#E8F5E9>Древняя магия сделает остальное"
+          - " <dark_gray>• <white>Положите <green>книгу<white> и <green>предмет"
+          - "    <white>на <green>наковальню"
+          - " <dark_gray>• <white>Заберите готовый предмет"
           - ""
-          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - "<dark_gray><strikethrough>                                "
           - ""
       important:
         slot: 31
         icon: PAPER
         display-name: "<yellow>Важно знать"
         lore:
-          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - "<dark_gray><strikethrough>                                "
           - ""
-          - " <#A5D6A7>Библиотекарь хранит знания"
-          - " <#A5D6A7>лишь <#E8F5E9>начальных ступеней<#A5D6A7>."
+          - " <gray>Перед покупкой освободите"
+          - " <gray>место в инвентаре."
           - ""
-          - " <#A5D6A7>Чтобы постичь высшую силу,"
-          - " <#A5D6A7>обратитесь к <#FFD54F>Кузнецу<#A5D6A7> —"
-          - " <#A5D6A7>он владеет тайной <#FFD54F>Свитков<#A5D6A7>."
+          - " <gray>Доступные уровни и цены"
+          - " <gray>указаны в описании <white>книги<gray>."
           - ""
-          - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+          - "<dark_gray><strikethrough>                                "
           - ""
 
   # Шаблон предмета книги в подменю категории.
@@ -132,46 +129,46 @@ gui:
   # {description} — раскрывается в несколько строк из описания конкретной книги.
   book-template:
     # Книги с несколькими уровнями
-    name: "<yellow>Чародейская книга <gray><italic>({enchantment} {level})"
+    name: "<yellow>Зачарованная книга <gray><italic>({enchantment} {level})"
     lore:
-      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - "<dark_gray><strikethrough>                                "
       - "{description}"
       - ""
-      - "<#81C784><bold>◢</bold> <#E8F5E9>Зачарование: <#81C784>{enchantment}"
-      - "<#81C784><bold>◤</bold> <#E8F5E9>Уровень: <#81C784>{level}"
+      - "<dark_gray>• <white>Зачарование: <green>{enchantment}"
+      - "<dark_gray>• <white>Уровень: <green>{level}"
       - ""
-      - "<#FFD54F>˗ˋˏ$ˎˊ˗ <#E8F5E9>Цена: <#FFD54F>{price} ⛃"
-      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - "<dark_gray>• <white>Цена: <gold>{price} ⛃"
+      - "<dark_gray><strikethrough>                                "
 
     # Книги с единственным уровнем (Починка, Бесконечность и т.д.)
-    single-level-name: "<yellow>Чародейская книга <gray><italic>({enchantment})"
+    single-level-name: "<yellow>Зачарованная книга <gray><italic>({enchantment})"
     single-level-lore:
-      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - "<dark_gray><strikethrough>                                "
       - "{description}"
       - ""
-      - "<#81C784><bold>◢</bold> <#E8F5E9>Зачарование: <#81C784>{enchantment}"
-      - "<#81C784><bold>◤</bold> <#E8F5E9>Уровень: <#81C784>базовый"
+      - "<dark_gray>• <white>Зачарование: <green>{enchantment}"
+      - "<dark_gray>• <white>Уровень: <green>базовый"
       - ""
-      - "<#FFD54F>˗ˋˏ$ˎˊ˗ <#E8F5E9>Цена: <#FFD54F>{price} ⛃"
-      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - "<dark_gray>• <white>Цена: <gold>{price} ⛃"
+      - "<dark_gray><strikethrough>                                "
 
-    lore-can-afford: "<#81C784>◾ <#E8F5E9>ЛКМ/ПКМ — Купить"
-    lore-no-money: "<#EF5350>✘ Недостаточно средств"
-    lore-toggle-level: "<#81C784>◾ <#FFD54F>Q<#E8F5E9> — Сменить уровень"
+    lore-can-afford: "<green>» <white>ЛКМ/ПКМ — Купить"
+    lore-no-money: "<red>✘ Недостаточно средств"
+    lore-toggle-level: "<green>» <gold>Q<white> — Сменить уровень"
 
 # ── Сообщения ────────────────────────
 messages:
-  purchase-success: "<#81C784>◆ <underlined>Библиотекарь</underlined><dark_gray> | <#FCFCE3>Вы приобрели чародейскую книгу «{book}» за {price} ⛃"
-  purchase-no-money: "<#DDB300>ⓘ <#FCFCE3>Недостаточно средств. Нужно: <#FFD54F>{price} ⛃"
-  purchase-inventory-full: "<#DDB300>ⓘ <#FCFCE3>Ваш инвентарь переполнен!"
-  npc-spawned: "<#DDB300>ⓘ <#FCFCE3>Библиотекарь создан."
-  npc-removed: "<#DDB300>ⓘ <#FCFCE3>Библиотекарь удалён."
-  npc-none-nearby: "<#DDB300>ⓘ <#FCFCE3>Рядом нет NPC-Библиотекарей."
-  npc-list-empty: "<#DDB300>ⓘ <#FCFCE3>NPC-Библиотекарей не найдено."
-  npc-list-header: "<#4CAF50>✦ <#E8F5E9>Список NPC-Библиотекарей:"
-  npc-list-entry: "<#81C784>#{id} <#A5D6A7>— {world} <#E8F5E9>{x} {y} {z}"
-  config-reloaded: "<#DDB300>ⓘ <#FCFCE3>Конфигурация перезагружена."
-  no-permission: "<#DDB300>ⓘ <#FCFCE3>У вас нет прав для этого."
+  purchase-success: "<green>Вы купили книгу «{book}» за <gold>{price} ⛃<green>."
+  purchase-no-money: "<red>Недостаточно средств. Нужно: <gold>{price} ⛃"
+  purchase-inventory-full: "<red>В инвентаре нет свободного места."
+  npc-spawned: "<green>Библиотекарь создан."
+  npc-removed: "<green>Библиотекарь удалён."
+  npc-none-nearby: "<red>Рядом нет библиотекарей."
+  npc-list-empty: "<yellow>Библиотекарей пока нет."
+  npc-list-header: "<gold>Список библиотекарей:"
+  npc-list-entry: "<green>#{id} <gray>{world} <white>{x} {y} {z}"
+  config-reloaded: "<green>Конфигурация перезагружена."
+  no-permission: "<red>У вас нет прав для этого."
 
 # ── Звуки ────────────────────────────
 sounds:
@@ -193,18 +190,18 @@ categories:
     # Главное меню
     main-menu-slot: 21
     icon: IRON_CHESTPLATE
-    display-name: "    <#4CAF50>🛡 <#E8F5E9>Броня и доспехи"
+    display-name: "<green>Броня"
     lore:
-      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
-      - " <#A5D6A7>Книги, дарующие стойкость"
-      - "  <#A5D6A7>и несокрушимость в бою."
-      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - "<dark_gray><strikethrough>                                "
+      - " <gray>Книги, дарующие стойкость"
+      - "  <gray>и несокрушимость в бою."
+      - "<dark_gray><strikethrough>                                "
       - ""
-      - "<#81C784>▶ <#E8F5E9>Нажмите, чтобы открыть"
+      - "<green>» <white>Нажмите, чтобы открыть"
       - ""
 
     # Подменю категории
-    title: "<#089800>⟢ <dark_gray>| <#089800><underlined>Библиотекарь</underlined> <#089800>⌯ 🛡"
+    title: "<dark_green>Библиотекарь <dark_gray>» Броня"
     size: 54
     icon-slot: 3
     info-slot: 5
@@ -221,8 +218,8 @@ categories:
         price-1: 3000
         price-2: 4500
         description:
-          - "<#A5D6A7>Укрепляет броню, снижая"
-          - "<#A5D6A7>входящий урон от любых атак."
+          - "<gray>Укрепляет броню, снижая"
+          - "<gray>входящий урон от любых атак."
       fire_protection:
         enchantment: fire_protection
         enchantment-name: "Огнеупорность"
@@ -231,8 +228,8 @@ categories:
         price-1: 3000
         price-2: 4500
         description:
-          - "<#A5D6A7>Пламя отступает, не в силах"
-          - "<#A5D6A7>пробить зачарованные латы."
+          - "<gray>Пламя отступает, не в силах"
+          - "<gray>пробить зачарованные латы."
       blast_protection:
         enchantment: blast_protection
         enchantment-name: "Взрывоустойчивость"
@@ -241,8 +238,8 @@ categories:
         price-1: 3000
         price-2: 4500
         description:
-          - "<#A5D6A7>Взрывная волна ослабевает,"
-          - "<#A5D6A7>разбиваясь о зачарованную сталь."
+          - "<gray>Взрывная волна ослабевает,"
+          - "<gray>разбиваясь о зачарованную сталь."
       projectile_protection:
         enchantment: projectile_protection
         enchantment-name: "Защита от снарядов"
@@ -251,8 +248,8 @@ categories:
         price-1: 3000
         price-2: 4500
         description:
-          - "<#A5D6A7>Стрелы скользят по доспехам,"
-          - "<#A5D6A7>не причиняя прежнего вреда."
+          - "<gray>Стрелы скользят по доспехам,"
+          - "<gray>не причиняя прежнего вреда."
       thorns:
         enchantment: thorns
         enchantment-name: "Шипы"
@@ -261,8 +258,8 @@ categories:
         price-1: 3500
         price-2: 5000
         description:
-          - "<#A5D6A7>Броня отвечает обидчику"
-          - "<#A5D6A7>колючей болью при ударе."
+          - "<gray>Броня отвечает обидчику"
+          - "<gray>колючей болью при ударе."
       feather_falling:
         enchantment: feather_falling
         enchantment-name: "Невесомость"
@@ -271,23 +268,23 @@ categories:
         price-1: 3000
         price-2: 4000
         description:
-          - "<#A5D6A7>Ноги мягко касаются земли,"
-          - "<#A5D6A7>смягчая удар при падении."
+          - "<gray>Ноги мягко касаются земли,"
+          - "<gray>смягчая удар при падении."
 
   weapons:
     main-menu-slot: 22
     icon: DIAMOND_SWORD
-    display-name: "          <#4CAF50>⚔ <#E8F5E9>Оружие"
+    display-name: "<green>Оружие"
     lore:
-      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
-      - " <#A5D6A7>Книги, наделяющие клинок"
-      - "   <#A5D6A7>смертоносной силой."
-      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━━"
+      - "<dark_gray><strikethrough>                                "
+      - " <gray>Книги, наделяющие клинок"
+      - "   <gray>смертоносной силой."
+      - "<dark_gray><strikethrough>                                "
       - ""
-      - "<#81C784>▶ <#E8F5E9>Нажмите, чтобы открыть"
+      - "<green>» <white>Нажмите, чтобы открыть"
       - ""
 
-    title: "<#089800>⟢ <dark_gray>| <#089800><underlined>Библиотекарь</underlined> <#089800>⌯ ⚔"
+    title: "<dark_green>Библиотекарь <dark_gray>» Оружие"
     size: 54
     icon-slot: 3
     info-slot: 5
@@ -304,8 +301,8 @@ categories:
         price-1: 3500
         price-2: 5000
         description:
-          - "<#A5D6A7>Затачивает лезвие, увеличивая"
-          - "<#A5D6A7>урон от ближней атаки."
+          - "<gray>Затачивает лезвие, увеличивая"
+          - "<gray>урон от ближней атаки."
       smite:
         enchantment: smite
         enchantment-name: "Небесная кара"
@@ -314,8 +311,8 @@ categories:
         price-1: 3000
         price-2: 4500
         description:
-          - "<#A5D6A7>Святая сила обрушивается"
-          - "<#A5D6A7>на нежить с каждым ударом."
+          - "<gray>Святая сила обрушивается"
+          - "<gray>на нежить с каждым ударом."
       bane_of_arthropods:
         enchantment: bane_of_arthropods
         enchantment-name: "Бич членистоногих"
@@ -324,8 +321,8 @@ categories:
         price-1: 3000
         price-2: 4000
         description:
-          - "<#A5D6A7>Пауки и чешуйницы дрожат"
-          - "<#A5D6A7>при виде этого клинка."
+          - "<gray>Пауки и чешуйницы дрожат"
+          - "<gray>при виде этого клинка."
       fire_aspect:
         enchantment: fire_aspect
         enchantment-name: "Заговор огня"
@@ -334,8 +331,8 @@ categories:
         price-1: 4000
         price-2: 5000
         description:
-          - "<#A5D6A7>Лезвие объято пламенем,"
-          - "<#A5D6A7>поджигая врагов при ударе."
+          - "<gray>Лезвие объято пламенем,"
+          - "<gray>поджигая врагов при ударе."
       looting:
         enchantment: looting
         enchantment-name: "Добыча"
@@ -344,8 +341,8 @@ categories:
         price-1: 3500
         price-2: 5000
         description:
-          - "<#A5D6A7>Враги роняют больше добычи,"
-          - "<#A5D6A7>щедро одаривая победителя."
+          - "<gray>Враги роняют больше добычи,"
+          - "<gray>щедро одаривая победителя."
       sweeping_edge:
         enchantment: sweeping_edge
         enchantment-name: "Разящий клинок"
@@ -354,23 +351,23 @@ categories:
         price-1: 3500
         price-2: 4500
         description:
-          - "<#A5D6A7>Широкий замах сметает"
-          - "<#A5D6A7>всех врагов на пути."
+          - "<gray>Широкий замах сметает"
+          - "<gray>всех врагов на пути."
 
   bow:
     main-menu-slot: 23
     icon: BOW
-    display-name: "          <#4CAF50>🏹 <#E8F5E9>Луки"
+    display-name: "<green>Луки"
     lore:
-      - "    <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━"
-      - "   <#A5D6A7>Книги для мастеров"
-      - "       <#A5D6A7>дальнего боя."
-      - "    <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━"
+      - "<dark_gray><strikethrough>                                "
+      - "   <gray>Книги для мастеров"
+      - "       <gray>дальнего боя."
+      - "<dark_gray><strikethrough>                                "
       - ""
-      - "<#81C784>▶ <#E8F5E9>Нажмите, чтобы открыть"
+      - "<green>» <white>Нажмите, чтобы открыть"
       - ""
 
-    title: "<#089800>⟢ <dark_gray>| <#089800><underlined>Библиотекарь</underlined> <#089800>⌯ 🏹"
+    title: "<dark_green>Библиотекарь <dark_gray>» Луки"
     size: 45
     icon-slot: 3
     info-slot: 5
@@ -387,8 +384,8 @@ categories:
         price-1: 3500
         price-2: 5000
         description:
-          - "<#A5D6A7>Тетива натягивается туже,"
-          - "<#A5D6A7>стрела бьёт сильнее."
+          - "<gray>Тетива натягивается туже,"
+          - "<gray>стрела бьёт сильнее."
       flame:
         enchantment: flame
         enchantment-name: "Воспламенение"
@@ -396,8 +393,8 @@ categories:
         max-level: 1
         price-1: 4000
         description:
-          - "<#A5D6A7>Стрела вспыхивает в полёте,"
-          - "<#A5D6A7>неся огонь далёким врагам."
+          - "<gray>Стрела вспыхивает в полёте,"
+          - "<gray>неся огонь далёким врагам."
       infinity:
         enchantment: infinity
         enchantment-name: "Бесконечность"
@@ -405,23 +402,23 @@ categories:
         max-level: 1
         price-1: 5000
         description:
-          - "<#A5D6A7>Одна стрела — бесконечный"
-          - "<#A5D6A7>колчан. Стреляйте без оглядки."
+          - "<gray>Одна стрела — бесконечный"
+          - "<gray>колчан. Стреляйте без оглядки."
 
   general:
     main-menu-slot: 31
     icon: BOOK
-    display-name: "          <#4CAF50>♯ <#E8F5E9>Общее"
+    display-name: "<green>Общее"
     lore:
-      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━"
-      - " <#A5D6A7>Прочность и починка для "
-      - "    <#A5D6A7>любых предметов."
-      - "   <#2E7D32><strikethrough> ━━━━━━━━━━━━━━━━━━━━━"
+      - "<dark_gray><strikethrough>                                "
+      - " <gray>Прочность и починка для "
+      - "    <gray>любых предметов."
+      - "<dark_gray><strikethrough>                                "
       - ""
-      - "<#81C784>▶ <#E8F5E9>Нажмите, чтобы открыть"
+      - "<green>» <white>Нажмите, чтобы открыть"
       - ""
 
-    title: "<#089800>⟢ <dark_gray>| <#089800><underlined>Библиотекарь</underlined> <#089800>⌯ ♯"
+    title: "<dark_green>Библиотекарь <dark_gray>» Общее"
     size: 45
     icon-slot: 3
     info-slot: 5
@@ -438,8 +435,8 @@ categories:
         price-1: 3000
         price-2: 4000
         description:
-          - "<#A5D6A7>Предмет служит дольше,"
-          - "<#A5D6A7>противясь разрушению."
+          - "<gray>Предмет служит дольше,"
+          - "<gray>противясь разрушению."
       mending:
         enchantment: mending
         enchantment-name: "Починка"
@@ -447,5 +444,5 @@ categories:
         max-level: 1
         price-1: 5000
         description:
-          - "<#A5D6A7>Опыт восстанавливает предмет,"
-          - "<#A5D6A7>даруя ему вечную жизнь."
+          - "<gray>Опыт восстанавливает предмет,"
+          - "<gray>даруя ему вечную жизнь."

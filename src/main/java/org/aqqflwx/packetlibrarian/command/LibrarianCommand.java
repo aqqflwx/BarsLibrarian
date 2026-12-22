@@ -116,11 +116,11 @@ public class LibrarianCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendUsage(@NotNull Player player) {
-        player.sendMessage(ColorUtil.parse("<#4CAF50>✦ <#E8F5E9>PacketLibrarian:"));
-        player.sendMessage(ColorUtil.parse("<#81C784>/librarian spawn <#A5D6A7>— Создать NPC"));
-        player.sendMessage(ColorUtil.parse("<#81C784>/librarian remove <#A5D6A7>— Удалить ближайшего NPC"));
-        player.sendMessage(ColorUtil.parse("<#81C784>/librarian reload <#A5D6A7>— Перезагрузить конфиг"));
-        player.sendMessage(ColorUtil.parse("<#81C784>/librarian list <#A5D6A7>— Список всех NPC"));
+        player.sendMessage(ColorUtil.parse("<gold>PacketLibrarian:"));
+        player.sendMessage(ColorUtil.parse("<green>/librarian spawn <gray>— Создать NPC"));
+        player.sendMessage(ColorUtil.parse("<green>/librarian remove <gray>— Удалить ближайшего NPC"));
+        player.sendMessage(ColorUtil.parse("<green>/librarian reload <gray>— Перезагрузить конфиг"));
+        player.sendMessage(ColorUtil.parse("<green>/librarian list <gray>— Список всех NPC"));
     }
 
     private static @NotNull String formatCoordinate(double value) {
