@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
 
@@ -38,12 +39,21 @@ class PurchaseLoggerTest {
 
     @Test
     void closeWritesEverythingQueuedInOrder() throws IOException {
+        // Hold the writer thread in the startup cleanup, so close() is called with a full queue
+        Files.createDirectories(dataFolder.resolve("logs"));
+        CountDownLatch queued = new CountDownLatch(1);
+        when(config.getRetentionDays()).thenAnswer(call -> {
+            queued.await();
+            Thread.sleep(100);
+            return 7;
+        });
         when(config.isLoggingEnabled()).thenReturn(true);
         PurchaseLogger logger = new PurchaseLogger(plugin, config);
 
         for (int i = 0; i < 500; i++) {
             logger.log("player" + i, new UUID(0, i), "sharpness", 1, 3500, 0);
         }
+        queued.countDown();
         logger.close();
 
         List<String> lines = readLog();
