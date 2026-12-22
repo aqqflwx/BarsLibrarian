@@ -1,9 +1,9 @@
 name: PacketLibrarian
 version: '${project.version}'
 main: org.aqqflwx.packetlibrarian.PacketLibrarian
-api-version: '1.21'
+api-version: '1.21.4'
 description: Магазин зачарованных книг с полностью пакетными NPC-библиотекарями.
-authors: [ Aquamarine ]
+authors: [ aqqflwx ]
 depend: [ Vault, packetevents ]
 
 commands:

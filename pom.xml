@@ -10,7 +10,7 @@
     <packaging>jar</packaging>
 
     <name>PacketLibrarian</name>
-    <description>Enchanted book shop with fully packet-based librarian NPCs for Paper 1.21+</description>
+    <description>Enchanted book shop with fully packet-based librarian NPCs for Paper 1.21.4+</description>
 
     <properties>
         <java.version>21</java.version>
