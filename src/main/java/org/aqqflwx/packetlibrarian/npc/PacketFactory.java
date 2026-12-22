@@ -4,7 +4,11 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityDataTypes;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
+import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
+import com.github.retrooper.packetevents.protocol.player.User;
+import com.github.retrooper.packetevents.util.Quaternion4f;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3f;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDestroyEntities;
@@ -34,6 +38,12 @@ public class PacketFactory {
 
     public int nextEntityId() {
         return ENTITY_IDS.getAndDecrement();
+    }
+
+    /** Display entities exist since 1.19.4; older clients may join through ViaVersion. */
+    public boolean supportsDisplayEntities(@NotNull Player player) {
+        User user = PacketEvents.getAPI().getPlayerManager().getUser(player);
+        return user == null || user.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_19_4);
     }
 
     /** Spawns a TextDisplay plate (1.19.4+ clients). Returns its entity id. */
@@ -92,7 +102,7 @@ public class PacketFactory {
 
     /**
      * Spawns a fake dropped item (enchanted book) with NoGravity — a smooth
-     * floating orb. Unlike experience orbs, item entities fully respect
+     * floating orb for pre-1.19.4 clients. Unlike experience orbs, item entities fully respect
      * NoGravity on the client, so there is no jitter from client-side physics.
      */
     public int spawnFloatingOrb(@NotNull Player player, double x, double y, double z) {
@@ -105,19 +115,57 @@ public class PacketFactory {
         );
         PacketEvents.getAPI().getPlayerManager().sendPacket(player, spawn);
 
-        com.github.retrooper.packetevents.protocol.item.ItemStack orbItem =
-                com.github.retrooper.packetevents.protocol.item.ItemStack.builder()
-                        .type(ItemTypes.ENCHANTED_BOOK)
-                        .amount(1)
-                        .build();
-
         List<EntityData<?>> meta = new ArrayList<>();
-        meta.add(new EntityData<>(5, EntityDataTypes.BOOLEAN, true));        // no gravity
-        meta.add(new EntityData<>(8, EntityDataTypes.ITEMSTACK, orbItem));   // displayed item
+        meta.add(new EntityData<>(5, EntityDataTypes.BOOLEAN, true));             // no gravity
+        meta.add(new EntityData<>(8, EntityDataTypes.ITEMSTACK, enchantedBook())); // displayed item
 
         PacketEvents.getAPI().getPlayerManager().sendPacket(player,
                 new WrapperPlayServerEntityMetadata(entityId, meta));
         return entityId;
+    }
+
+    /**
+     * Spawns an ItemDisplay book (1.19.4+ clients) that stays at the orbit center;
+     * the orbit itself is the display's translation, see {@link #moveOrbDisplay}.
+     */
+    public int spawnOrbDisplay(@NotNull Player player, @NotNull Vector3d center,
+                               @NotNull Vector3f offset, @NotNull Quaternion4f rotation,
+                               int interpolationTicks) {
+        int entityId = nextEntityId();
+
+        WrapperPlayServerSpawnEntity spawn = new WrapperPlayServerSpawnEntity(
+                entityId, Optional.of(UUID.randomUUID()), EntityTypes.ITEM_DISPLAY,
+                center,
+                0f, 0f, 0f, 0, Optional.empty()
+        );
+        PacketEvents.getAPI().getPlayerManager().sendPacket(player, spawn);
+
+        List<EntityData<?>> meta = new ArrayList<>();
+        meta.add(new EntityData<>(9, EntityDataTypes.INT, interpolationTicks));     // interpolation duration
+        meta.add(new EntityData<>(11, EntityDataTypes.VECTOR3F, offset));           // translation
+        meta.add(new EntityData<>(13, EntityDataTypes.QUATERNION, rotation));       // left rotation
+        meta.add(new EntityData<>(23, EntityDataTypes.ITEMSTACK, enchantedBook())); // displayed item
+        meta.add(new EntityData<>(24, EntityDataTypes.BYTE, (byte) 7));             // display context = GROUND
+
+        PacketEvents.getAPI().getPlayerManager().sendPacket(player,
+                new WrapperPlayServerEntityMetadata(entityId, meta));
+        return entityId;
+    }
+
+    /** Starts a client-side interpolation of the display towards the given offset and rotation. */
+    public void moveOrbDisplay(@NotNull Player player, int entityId,
+                               @NotNull Vector3f offset, @NotNull Quaternion4f rotation) {
+        List<EntityData<?>> meta = new ArrayList<>();
+        meta.add(new EntityData<>(8, EntityDataTypes.INT, 0));                // start interpolating now
+        meta.add(new EntityData<>(11, EntityDataTypes.VECTOR3F, offset));     // translation
+        meta.add(new EntityData<>(13, EntityDataTypes.QUATERNION, rotation)); // left rotation
+
+        PacketEvents.getAPI().getPlayerManager().sendPacket(player,
+                new WrapperPlayServerEntityMetadata(entityId, meta));
+    }
+
+    private ItemStack enchantedBook() {
+        return ItemStack.builder().type(ItemTypes.ENCHANTED_BOOK).amount(1).build();
     }
 
     public void teleportEntity(@NotNull Player player, int entityId,

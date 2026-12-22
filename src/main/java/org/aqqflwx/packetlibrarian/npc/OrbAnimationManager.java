@@ -1,5 +1,8 @@
 package org.aqqflwx.packetlibrarian.npc;
 
+import com.github.retrooper.packetevents.util.Quaternion4f;
+import com.github.retrooper.packetevents.util.Vector3d;
+import com.github.retrooper.packetevents.util.Vector3f;
 import org.aqqflwx.packetlibrarian.config.MainConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -21,8 +24,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Fake floating enchanted books orbiting each NPC. Fully packet-based:
- * each viewer gets their own set of item entities, teleported every tick.
+ * Fake floating enchanted books orbiting each NPC. Fully packet-based: each viewer
+ * gets their own set of ItemDisplays, which the client interpolates between rare
+ * updates. Pre-1.19.4 clients get item entities teleported every tick instead.
  */
 public class OrbAnimationManager implements Listener {
 
@@ -36,12 +40,15 @@ public class OrbAnimationManager implements Listener {
             {0, Math.PI / 5, -Math.PI / 5, 2 * Math.PI / 5, -2 * Math.PI / 5},
     };
 
+    /** One update covers this many ticks; the client fills in the motion between them. */
+    private static final int DISPLAY_UPDATE_TICKS = 4;
+
     private final JavaPlugin plugin;
     private final NpcManager npcManager;
     private final MainConfig config;
 
-    // playerUUID → (npcId → orb entity ids)
-    private final Map<UUID, Map<Integer, int[]>> playerOrbs = new ConcurrentHashMap<>();
+    // playerUUID → (npcId → orbs)
+    private final Map<UUID, Map<Integer, OrbSet>> playerOrbs = new ConcurrentHashMap<>();
 
     private BukkitTask animationTask;
     private long tickCount;
@@ -118,7 +125,7 @@ public class OrbAnimationManager implements Listener {
         double py = player.getLocation().getY();
         double pz = player.getLocation().getZ();
 
-        Map<Integer, int[]> orbs = playerOrbs.get(uuid);
+        Map<Integer, OrbSet> orbs = playerOrbs.get(uuid);
         Set<Integer> visibleNpcIds = null; // lazily allocated — most players see no NPCs
 
         for (LibrarianNpc npc : npcs) {
@@ -144,34 +151,13 @@ public class OrbAnimationManager implements Listener {
                 playerOrbs.put(uuid, orbs);
             }
 
-            int[] ids = orbs.get(npc.getId());
-
-            // Spawn orbs if missing (or the count changed after a reload)
-            if (ids == null || ids.length != orbCount) {
-                if (ids != null) {
-                    PacketFactory.destroyEntities(player, ids);
-                }
-                ids = new int[orbCount];
-                for (int i = 0; i < orbCount; i++) {
-                    ids[i] = PacketFactory.spawnFloatingOrb(player,
-                            npcLoc.getX(), npcLoc.getY() + yCenter, npcLoc.getZ());
-                }
-                orbs.put(npc.getId(), ids);
+            Vector3d center = new Vector3d(npcLoc.getX(), npcLoc.getY() + yCenter, npcLoc.getZ());
+            OrbSet orbSet = orbs.get(npc.getId());
+            if (orbSet == null) {
+                orbSet = spawnOrbs(player, center);
+                orbs.put(npc.getId(), orbSet);
             }
-
-            double cx = npcLoc.getX();
-            double cy = npcLoc.getY() + yCenter;
-            double cz = npcLoc.getZ();
-
-            for (int i = 0; i < ids.length; i++) {
-                double angle = angularSpeedPerTick * tickCount + (2.0 * Math.PI / orbCount) * i;
-                double tilt = i < tilts.length ? tilts[i] : 0;
-
-                PacketFactory.teleportEntity(player, ids[i],
-                        cx + radius * Math.cos(angle),
-                        cy + radius * Math.sin(angle) * Math.sin(tilt),
-                        cz + radius * Math.sin(angle) * Math.cos(tilt));
-            }
+            moveOrbs(player, center, orbSet);
         }
 
         // Destroy orbs of NPCs that went out of range
@@ -181,7 +167,7 @@ public class OrbAnimationManager implements Listener {
                 if (visible != null && visible.contains(entry.getKey())) {
                     return false;
                 }
-                PacketFactory.destroyEntities(player, entry.getValue());
+                PacketFactory.destroyEntities(player, entry.getValue().entityIds());
                 return true;
             });
             if (orbs.isEmpty()) {
@@ -190,14 +176,71 @@ public class OrbAnimationManager implements Listener {
         }
     }
 
+    // ── Orbit ────────────────────────────────────────────────────────────────
+
+    private @NotNull OrbSet spawnOrbs(@NotNull Player player, @NotNull Vector3d center) {
+        boolean display = PacketFactory.supportsDisplayEntities(player);
+        int[] ids = new int[orbCount];
+        for (int i = 0; i < orbCount; i++) {
+            ids[i] = display
+                    ? PacketFactory.spawnOrbDisplay(player, center,
+                            orbitOffset(i, tickCount), facingOutwards(i, tickCount), DISPLAY_UPDATE_TICKS)
+                    : PacketFactory.spawnFloatingOrb(player, center.getX(), center.getY(), center.getZ());
+        }
+        return new OrbSet(ids, display);
+    }
+
+    private void moveOrbs(@NotNull Player player, @NotNull Vector3d center, @NotNull OrbSet orbSet) {
+        int[] ids = orbSet.entityIds();
+        if (!orbSet.display()) {
+            for (int i = 0; i < ids.length; i++) {
+                Vector3f offset = orbitOffset(i, tickCount);
+                PacketFactory.teleportEntity(player, ids[i],
+                        center.getX() + offset.getX(),
+                        center.getY() + offset.getY(),
+                        center.getZ() + offset.getZ());
+            }
+            return;
+        }
+        if (tickCount % DISPLAY_UPDATE_TICKS != 0) {
+            return;
+        }
+        // Aim at where the orb should be when the next update arrives
+        long targetTick = tickCount + DISPLAY_UPDATE_TICKS;
+        for (int i = 0; i < ids.length; i++) {
+            PacketFactory.moveOrbDisplay(player, ids[i],
+                    orbitOffset(i, targetTick), facingOutwards(i, targetTick));
+        }
+    }
+
+    private double orbitAngle(int orb, long tick) {
+        return angularSpeedPerTick * tick + (2.0 * Math.PI / orbCount) * orb;
+    }
+
+    /** Position on the tilted orbit relative to its center. */
+    private @NotNull Vector3f orbitOffset(int orb, long tick) {
+        double angle = orbitAngle(orb, tick);
+        double tilt = orb < tilts.length ? tilts[orb] : 0;
+        return new Vector3f(
+                (float) (radius * Math.cos(angle)),
+                (float) (radius * Math.sin(angle) * Math.sin(tilt)),
+                (float) (radius * Math.sin(angle) * Math.cos(tilt)));
+    }
+
+    /** Rotation around the Y axis that keeps the book cover turned away from the NPC. */
+    private @NotNull Quaternion4f facingOutwards(int orb, long tick) {
+        double halfYaw = (Math.PI / 2 - orbitAngle(orb, tick)) / 2;
+        return new Quaternion4f(0f, (float) Math.sin(halfYaw), 0f, (float) Math.cos(halfYaw));
+    }
+
     // ── Cleanup ──────────────────────────────────────────────────────────────
 
     private void destroyAll() {
-        for (Map.Entry<UUID, Map<Integer, int[]>> entry : playerOrbs.entrySet()) {
+        for (Map.Entry<UUID, Map<Integer, OrbSet>> entry : playerOrbs.entrySet()) {
             Player player = Bukkit.getPlayer(entry.getKey());
             if (player != null && player.isOnline()) {
-                for (int[] ids : entry.getValue().values()) {
-                    PacketFactory.destroyEntities(player, ids);
+                for (OrbSet orbSet : entry.getValue().values()) {
+                    PacketFactory.destroyEntities(player, orbSet.entityIds());
                 }
             }
         }
@@ -212,11 +255,15 @@ public class OrbAnimationManager implements Listener {
     @EventHandler
     public void onPlayerChangedWorld(@NotNull PlayerChangedWorldEvent event) {
         Player player = event.getPlayer();
-        Map<Integer, int[]> orbs = playerOrbs.remove(player.getUniqueId());
+        Map<Integer, OrbSet> orbs = playerOrbs.remove(player.getUniqueId());
         if (orbs != null) {
-            for (int[] ids : orbs.values()) {
-                PacketFactory.destroyEntities(player, ids);
+            for (OrbSet orbSet : orbs.values()) {
+                PacketFactory.destroyEntities(player, orbSet.entityIds());
             }
         }
+    }
+
+    /** Entity ids of one NPC's orbs for one viewer; {@code display} is false for legacy clients. */
+    private record OrbSet(int[] entityIds, boolean display) {
     }
 }

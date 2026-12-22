@@ -1,8 +1,5 @@
 package org.aqqflwx.packetlibrarian.npc;
 
-import com.github.retrooper.packetevents.PacketEvents;
-import com.github.retrooper.packetevents.protocol.player.ClientVersion;
-import com.github.retrooper.packetevents.protocol.player.User;
 import net.kyori.adventure.text.Component;
 import org.aqqflwx.packetlibrarian.config.MainConfig;
 import org.aqqflwx.packetlibrarian.util.ColorUtil;
@@ -127,7 +124,7 @@ public class NpcDisplayManager implements Listener {
                     player, player.getUniqueId(),
                     loc.getX(), loc.getY(), loc.getZ(),
                     player.getWorld(),
-                    supportsTextDisplay(player)
+                    PacketFactory.supportsDisplayEntities(player)
             ));
         }
         List<LibrarianNpc> npcs = List.copyOf(npcManager.getNpcs());
@@ -223,18 +220,6 @@ public class NpcDisplayManager implements Listener {
         return ids;
     }
 
-    private boolean supportsTextDisplay(@NotNull Player player) {
-        try {
-            User user = PacketEvents.getAPI().getPlayerManager().getUser(player);
-            if (user == null) {
-                return true;
-            }
-            ClientVersion version = user.getClientVersion();
-            return version.isNewerThanOrEquals(ClientVersion.V_1_19_4);
-        } catch (Exception e) {
-            return true;
-        }
-    }
 
     // ── Cleanup ──────────────────────────────────────────────────────────────
 
