@@ -5,11 +5,11 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>org.aqqflwx</groupId>
-    <artifactId>barslibrarian</artifactId>
+    <artifactId>packetlibrarian</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
-    <name>BarsLibrarian</name>
+    <name>PacketLibrarian</name>
     <description>Enchanted book shop with fully packet-based librarian NPCs for Paper 1.21+</description>
 
     <properties>

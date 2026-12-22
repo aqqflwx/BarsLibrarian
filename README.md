@@ -1,4 +1,4 @@
-# BarsLibrarian
+# PacketLibrarian
 
 Плагин магазина зачарованных книг для Paper 1.21+ с **полностью пакетными NPC** — ни одной реальной сущности на сервере.
 
@@ -37,12 +37,12 @@ NPC-библиотекарь стоит в мире, следит взглядо
 
 | Команда | Описание | Право |
 |---|---|---|
-| `/librarian spawn` | Создать NPC на месте игрока | `barslibrarian.admin` |
-| `/librarian remove` | Удалить ближайшего NPC (радиус 5 блоков) | `barslibrarian.admin` |
-| `/librarian list` | Список всех NPC с координатами | `barslibrarian.admin` |
-| `/librarian reload` | Перезагрузить конфигурацию | `barslibrarian.admin` |
+| `/librarian spawn` | Создать NPC на месте игрока | `packetlibrarian.admin` |
+| `/librarian remove` | Удалить ближайшего NPC (радиус 5 блоков) | `packetlibrarian.admin` |
+| `/librarian list` | Список всех NPC с координатами | `packetlibrarian.admin` |
+| `/librarian reload` | Перезагрузить конфигурацию | `packetlibrarian.admin` |
 
-Право `barslibrarian.use` (по умолчанию у всех) — взаимодействие с NPC и покупка книг.
+Право `packetlibrarian.use` (по умолчанию у всех) — взаимодействие с NPC и покупка книг.
 
 ## Сборка
 
@@ -50,12 +50,12 @@ NPC-библиотекарь стоит в мире, следит взглядо
 mvn clean package
 ```
 
-Готовый jar: `target/BarsLibrarian-1.0.0.jar`. Требуется JDK 21+.
+Готовый jar: `target/PacketLibrarian-1.0.0.jar`. Требуется JDK 21+.
 
 ## Структура проекта
 
 ```
-org.aqqflwx.barslibrarian
+org.aqqflwx.packetlibrarian
 ├── command/   — /librarian и tab-completion
 ├── config/    — типизированная обёртка config.yml (records + builder)
 ├── gui/       — меню (общая база AbstractAnimatedGui), роутинг кликов

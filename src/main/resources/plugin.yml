@@ -1,6 +1,6 @@
-name: BarsLibrarian
+name: PacketLibrarian
 version: '${project.version}'
-main: org.aqqflwx.barslibrarian.BarsLibrarian
+main: org.aqqflwx.packetlibrarian.PacketLibrarian
 api-version: '1.21'
 description: Магазин зачарованных книг с полностью пакетными NPC-библиотекарями.
 authors: [ Aquamarine ]
@@ -10,12 +10,12 @@ commands:
   librarian:
     description: Управление NPC-Библиотекарем
     usage: /librarian <spawn|remove|reload|list>
-    permission: barslibrarian.admin
+    permission: packetlibrarian.admin
 
 permissions:
-  barslibrarian.use:
+  packetlibrarian.use:
     description: Использование NPC-Библиотекаря
     default: true
-  barslibrarian.admin:
+  packetlibrarian.admin:
     description: Администрирование NPC-Библиотекаря
     default: op
