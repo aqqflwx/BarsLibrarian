@@ -11,13 +11,15 @@ import org.jetbrains.annotations.Nullable;
 @UtilityClass
 public class SoundUtil {
 
+    private final float VOLUME = 0.3f;
+
     /** Plays a sound by raw key; a malformed key in config must never break gameplay. */
     public void playSound(@NotNull Player player, @Nullable String soundKey) {
         if (soundKey == null || soundKey.isEmpty()) {
             return;
         }
         try {
-            player.playSound(Sound.sound(Key.key(soundKey), Sound.Source.MASTER, 1f, 1f));
+            player.playSound(Sound.sound(Key.key(soundKey), Sound.Source.MASTER, VOLUME, 1f));
         } catch (InvalidKeyException ignored) {
         }
     }
