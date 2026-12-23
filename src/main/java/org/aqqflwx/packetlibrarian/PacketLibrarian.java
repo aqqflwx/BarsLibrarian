@@ -83,6 +83,14 @@ public final class PacketLibrarian extends JavaPlugin {
 
         // Players may already be online after /reload or a plugin manager restart
         Bukkit.getOnlinePlayers().forEach(npcManager::spawnForPlayer);
+
+        printBanner(config);
+    }
+
+    private void printBanner(MainConfig config) {
+        int books = config.getCategories().stream().mapToInt(category -> category.books().size()).sum();
+        StartupBanner.lines(getPluginMeta().getVersion(), getServer().getName() + " " + getServer().getMinecraftVersion(),
+                npcManager.getNpcs().size(), books).forEach(getServer().getConsoleSender()::sendMessage);
     }
 
     @Override
